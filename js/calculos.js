@@ -4,10 +4,10 @@ const n1=x=>Math.round(x*10)/10,weightNow=()=>S.w.length?S.w[S.w.length-1][1]:+S
 let MEM=null;
 const una=(k,f)=>MEM?k in MEM?MEM[k]:MEM[k]=f():f();
 function target(p,kg,adj){return p?metaDe(p,kg??weightNow(),adj??S.adj):una('t',()=>metaDe(S.p,weightNow(),S.adj))}
-function metaDe(p,kg,adj){const m=p.cm/100,bmi=kg/m/m,age=+p.age,bmr=10*kg+6.25*p.cm-5*age+(p.sex=='m'?5:-161);
+function metaDe(p,kg,adj){const m=p.cm/100,bmi=kg/m/m,age=+p.age,bmr=repK(p,kg);
 let goal=p.goal,why='';if(age<18){goal='keep';why='Tienes menos de 18: la app no te pone déficit. Para cambiar de peso, ve con un nutricionista.'}else if(p.med){goal='keep';why='Marcaste una condición, medicación o embarazo: la app usa calorías de mantenimiento. Pide a tu médico o nutricionista que ajuste el plan.'}else if((goal=='lose'||goal=='recomp')&&bmi<20.5){goal='keep';why='Con tu peso y talla actuales no conviene un déficit, así que el plan es de mantenimiento.'}
 const noDef=age<18||!!p.med||bmi<20.5;
-const rep=bmr*[0,1.28,1.38,1.52][p.job],tdee=rep+bmr*(.035*p.days+.045*p.sport),f={lose:.8,recomp:.87,gain:1.08,keep:1}[goal],base25=25*m*m,ref=kg>base25?base25+.4*(kg-base25):kg;
+const rep=bmr*[0,1.28,1.38,1.52][p.job],tdee=rep+ejerK(p,kg,goal).dia,f={lose:.8,recomp:.87,gain:1.08,keep:1}[goal],base25=25*m*m,ref=kg>base25?base25+.4*(kg-base25):kg;
 let k=tdee*f+(goal=='keep'&&p.goal!='keep'?0:adj);k=Math.max(k,bmr*1.05,p.sex=='m'?1500:1200,noDef?tdee:0);k=Math.round(k/10)*10;const P=Math.round(ref*(goal=='keep'?1.6:1.9)),G=Math.round(Math.max(ref*.8,k*.22/9)),C=Math.max(0,Math.round((k-P*4-G*9)/4));return{k,P,G,C,goal,why,noDef,rep,ej:tdee-rep,tdee:Math.round(tdee/10)*10,min:Math.max(bmr*1.05,p.sex=='m'?1500:1200,noDef?tdee:0)}}
 const pool=g=>Object.keys(E).filter(k=>k.startsWith(g)&&hayEq(k)&&!E[k][5]?.del&&!S.p.pain.some(x=>E[k][3].includes(x)));
 /* Semana suave: después de 5 semanas seguidas entrenando casi completo, la sexta lleva menos series. */
@@ -20,7 +20,7 @@ const serC=()=>S.cfg.ser??(S.p.med||S.p.age<18?'':'4'),repC=()=>S.cfg.rep??(S.p.
 const minEj=x=>(x.sets*(x.sec?40:x.fijo?45:35)+(x.sets-1)*x.rest)/60+1,minDia=xs=>Math.round(5+xs.reduce((a,x)=>a+minEj(x),0));
 /* Arma la semana según objetivo, días, tiempo, experiencia, deporte y molestias. */
 const plan=()=>una('pl',armaPlan);
-function armaPlan(){const p=S.p,o=OBJ[p.goal],G=p.goal,nuevo=p.lvl==0,cuida=nuevo||p.age<18||p.med,suave=semanaSuave(),fs=+serC()||0,mix=repC()=='mix',fr=repC()?(mix?[12,15]:repC().split('-').map(Number)):null,foc=musC(),DS=DESG[goalE()];let nf=0;const MK={};
+function armaPlan(){const p=S.p,o=OBJ[p.goal],G=p.goal,nuevo=p.lvl==0,cuida=nuevo||p.age<18||p.age>64||p.med,suave=semanaSuave(),fs=+serC()||0,mix=repC()=='mix',fr=repC()?(mix?[12,15]:repC().split('-').map(Number)):null,foc=musC(),DS=DESG[goalE()];let nf=0;const MK={};
 return brazos(SEMANA[p.days].map(k=>{const[n,sl]=T[k],pier=DEPIERNA.includes(k),used=new Set;
 const mk=(key,g,t,id,pr,nn)=>{const sec=SEG.includes(id);let sets=o.s[t]??o.s.a,[a,b]=t=='t'?[10,15]:o.r[t],rest=t=='t'?60:o.d[t=='c'?0:t=='m'?1:2];
 if(nuevo)sets=Math.max(2,sets-1);
@@ -52,7 +52,7 @@ const e1=s=>Math.max(...s.map(q=>q[0]*(1+Math.min(q[1],15)/30)));
 const salto=(x,kg)=>['cu','ca','ex','fe','pa','za','gl','ad'].includes(x.g)?kg>=40?5:2.5:kg>=12.5?2.5:1;
 const masBajo=(x,kg)=>{const p=salto(x,kg);return n1(Math.max(1,Math.min(kg-p,Math.round(kg*.9/p)*p)))};
 function consejo(x){const l=S.last[x.id];if(!l)return{m:x.sec?'Primera vez: aguanta con buena postura.':'Primera vez: busca un peso que te deje 2 o 3 repeticiones en reserva.'};
-const mx=Math.max(...l.s.map(s=>s[0])),bien=l.s.filter(s=>s[1]>=x.a).map(s=>s[0]),kg=bien.length?Math.max(...bien):mx,cuida=S.p.lvl==0||S.p.age<18||S.p.med,todas=n=>l.s.length>=Math.min(x.sets,3)&&l.s.every(s=>s[1]>=n);
+const mx=Math.max(...l.s.map(s=>s[0])),bien=l.s.filter(s=>s[1]>=x.a).map(s=>s[0]),kg=bien.length?Math.max(...bien):mx,cuida=cuidaP(),todas=n=>l.s.length>=Math.min(x.sets,3)&&l.s.every(s=>s[1]>=n);
 const dias=isDate(l.d)?Math.round((toD(day0())-toD(l.d))/864e5):0;
 if(dias>21&&kg>1)return{m:`Vuelves después de ${dias} días. Hoy baja a ${masBajo(x,kg)} kg y retoma con calma.`,kg:masBajo(x,kg),baja:1};
 if(semanaSuave())return{m:'Semana suave: mismo peso, menos series. Llegas fresco a la próxima.',kg:mx};

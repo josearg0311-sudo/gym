@@ -2,14 +2,14 @@
    IMPORTANTE: al cambiar cualquier archivo de la app, sube este número.
    Así los teléfonos se enteran de que hay versión nueva.
    Aquí solo se guardan archivos de la app: los datos de cada uno viven en localStorage. */
-const VERSION = 17;
+const VERSION = 18;
 const CACHE = 'plan-gym-app-' + VERSION;
 // Lo necesario para abrir. Las fotos bajan después, de a pocas.
 const ARCHIVOS = [
   './', 'manifest.webmanifest', 'estilos.css',
   'js/ejercicios.js', 'js/comidas.js', 'js/platos.js', 'js/catalogo.js', 'js/calculos.js', 'js/guardado.js',
   'js/actividad.js', 'js/partidos.js', 'js/motiva.js', 'js/pantallas.js',
-  'js/propios.js', 'js/pesa.js', 'js/objetivo.js', 'js/dia.js', 'js/reloj.js', 'js/historia.js', 'js/semana.js', 'js/pro.js', 'js/biblio.js', 'js/nube.js', 'js/app.js',
+  'js/propios.js', 'js/pesa.js', 'js/objetivo.js', 'js/dia.js', 'js/reloj.js', 'js/historia.js', 'js/semana.js', 'js/pro.js', 'js/biblio.js', 'js/ajusta.js', 'js/numeros.js', 'js/nube.js', 'js/app.js',
   'fuentes/barlow-400.woff2', 'fuentes/barlow-500.woff2', 'fuentes/barlow-600.woff2', 'fuentes/barlow-condensed-700.woff2', 'fuentes/barlow-condensed-800i.woff2',
   'mascota/fuerza.webp', 'mascota/festeja.webp',
   'iconos/icono.svg', 'iconos/icono-180.png'

@@ -1,15 +1,12 @@
 /* ---------- Actividad del día: qué hiciste y cuánto gastaste ----------
    MET = cuántas veces tu gasto en reposo (Compendium of Physical Activities 2024 y tablas afines).
-   Se guarda el gasto EXTRA (MET - 1), porque el reposo ya está contado en tu día. */
+   Se guarda el gasto EXTRA (ver netoK), porque el reposo ya está contado en tu día. */
 const ACT={gym:['Gym',[3,3.5,6]],futbol:['Fútbol',[5,7,9.5]],futfun:['Fútbol + funcional',[5,7.5,9.5]],funcional:['Funcional',[5,7,9]],rusa:['Pesa rusa',[5,7.5,9.8]],caminata:['Caminata',[2.8,3.5,4.3]],trote:['Correr',[6,8.3,9.8]],bici:['Bicicleta',[4,6.8,8]],natacion:['Natación',[5.8,7.5,9.8]],voley:['Vóley',[3,4,6]],basquet:['Básquet',[4.5,6.5,8]],baile:['Baile',[4,6,7.5]],hiit:['HIIT o circuito',[5,7.5,9]],yoga:['Yoga o estirar',[2.3,2.5,3]],otro:['Otra',[3,5,7]]};
 const INT=['Suave','Normal','Fuerte'],INTX=['Puedes conversar sin problema','Hablas con frases cortas','Casi no puedes hablar'];
-const kcalMet=(met,min,kg=weightNow())=>Math.max(0,Math.round((met-1)*kg*min/60/5)*5);
+const kcalMet=(met,min,kg=weightNow())=>Math.round(netoK(S.p,kg,met,min)/5)*5;
 const actK=d=>(S.act[d]||[]).reduce((a,x)=>a+x.k,0);
 const agregaAct=(d,x)=>(S.act[d]||(S.act[d]=[])).push(x);
 const actNom=x=>x.n||(ACT[x.a]||ACT.otro)[0];
-/* Meta del día: tu plan ya cuenta con el ejercicio de una semana normal (t.ej por día).
-   Si hoy gastaste más que eso, la meta sube; nunca baja por descansar. */
-function meta(d){const t=target(),x=actK(d),mas=Math.max(0,x-t.ej),k=Math.round((t.k+mas)/10)*10;return{...t,k,base:t.k,mas:k-t.k,act:x,gasto:Math.round((t.rep+x)/10)*10,C:t.C+Math.round((k-t.k)/4)}}
 const comido=d=>Object.values(S.eat[d]||{}).reduce((a,x)=>({k:a.k+x.k,P:a.P+x.P,C:a.C+(x.C||0),G:a.G+(x.G||0),inc:a.inc||x.C==null||x.G==null}),{k:0,P:0,C:0,G:0,inc:false});
 // Jugaste fuerte hoy o ayer: conviene no hacer pierna.
 const piernasCansadas=()=>[day0(),addD(day0(),-1)].some(d=>(S.act[d]||[]).some(x=>['futbol','futfun','funcional','trote','basquet','hiit'].includes(x.a)&&x.m>=40));
@@ -27,7 +24,7 @@ ${chipsF('i',INT,'Intensidad')}<p class="m">${INTX[Fa.i]}.</p>
 <details><summary>Mi reloj me dio las calorías</summary><label class="f"><span>Calorías activas del reloj</span><input data-fa="kc" ${num} value="${esc(Fa.kc)}"></label></details>
 <p class="dest" id="fa-k">${txtAct()}</p><p id="fa-e" class="err" role="alert"></p><button class="p full" data-a="actok">Guardar actividad</button></section>
 ${l.length?`<h2>${Fa.d==day0()?'Hoy':nice(Fa.d)}</h2><section class="card">${l.map((x,i)=>filaAct(Fa.d,x,i)).join('')}</section>`:''}
-<p class="m">Es una aproximación por tu peso, el tiempo y la intensidad. El gasto real puede variar bastante. Cuenta solo el tiempo en movimiento.</p>`}
+<p class="m">Se calcula con tu peso, altura, edad, el tiempo y la intensidad. El gasto real puede variar bastante. Cuenta solo el tiempo en movimiento.</p>`}
 const chipsF=(k,o,t)=>`<fieldset class="ch"><legend>${t}</legend>${Object.entries(o).map(([v,l])=>`<button type="button" data-a="fa" data-k="${k}" data-v="${v}" aria-pressed="${String(Fa[k])==v}">${l}</button>`).join('')}</fieldset>`;
 
 /* ---------- Anotar comida: rápido, buscar o pegar lista ---------- */

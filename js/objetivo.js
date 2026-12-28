@@ -3,8 +3,8 @@ const GOL={lose:'Bajar grasa',recomp:'Bajar grasa y ganar músculo',gain:'Ganar 
 /* Descansos cuando las repeticiones son fijas: [principal, medio, aislado], con 12 a 15 y con 8 a 12. */
 const DESG={lose:[[75,60,45],[90,75,60]],recomp:[[90,75,60],[120,90,60]],gain:[[90,90,60],[120,120,75]],keep:[[90,75,60],[120,90,60]]};
 /* Cardio al final de la sesión: minutos según objetivo y tiempo disponible. */
-const cuidaP=()=>S.p.lvl==0||S.p.age<18||!!S.p.med,goalE=()=>target().goal;
-const carMin=(g=goalE())=>({lose:{45:10,60:15}[S.p.mins]||20,recomp:S.p.mins==45?10:S.p.mins==60?12:15,gain:S.p.mins==45?6:8,keep:S.p.mins==45?10:12})[g];
+const cuidaP=()=>S.p.lvl==0||S.p.age<18||S.p.age>64||!!S.p.med,goalE=()=>target().goal;
+const carMin=(g=goalE())=>carDe(S.p,g);
 function carO(g=goalE()){const m=carMin(g),j=!!sinPierna();if(S.p.med)return{m,i:0,t:'Suave, que puedas conversar. Confirma con tu médico cuánto te conviene.'};if(j)return{m:Math.min(m,8),i:0,t:'Suave: tus piernas necesitan llegar frescas a tu deporte.'};
 if(cuidaP())return{m,i:0,t:'Suave, que puedas conversar. Sube 1 o 2 minutos por semana.'};
 return g=='lose'?{m,i:1,t:'Ritmo parejo: hablas con frases cortas. Suma gasto sin quitarte fuerza.'}:g=='recomp'?{m,i:1,t:'Ritmo medio y parejo. Lo principal son las pesas.'}:g=='gain'?{m,i:0,t:'Corto y suave, para cuidar tu corazón sin gastar lo que necesitas para crecer.'}:{m,i:2,t:'Por tramos: 1 minuto fuerte y 2 suaves. Mejora tu aire para jugar.'}}
@@ -23,8 +23,8 @@ const pasS=w=>{const l=diasS(w).map(d=>S.pas[d]).filter(Boolean);return l.length
 function metasO(w=monday()){const g=goalE(),L=diasS(w),n=k=>L.filter(d=>d<=day0()&&logro(k,d)).length,X={
 ses:['Entrenar',diaE(w),S.p.days,'días','gym','hoy'],car:['Cardio y deporte',carS(w),S.p.med||S.p.lvl==0?{lose:90,recomp:60,gain:40,keep:60}[g]:{lose:150,recomp:100,gain:50,keep:90}[g],'min','act','act'],
 pro:['Llegar a tu proteína',n('pro'),6,'días','comidas','comidas'],kcal:[g=='gain'?'Comer lo suficiente':'Comer en tu punto',n('com'),5,'días','plato','comidas'],sub:['Superar tu vez anterior',subeS(w),g=='gain'?5:3,'ejercicios','sube','pesos'],
-pas:['Pasos por día',pasS(w),PASM[g],'en promedio','act','hoy'],sue:['Dormir 7 horas',n('sue'),5,'noches','reloj','hoy'],mov:['Movilidad',movS(w),2,'veces','hoja','rug']};
-return({lose:['kcal','pro','ses','car','pas'],recomp:['ses','pro','sub','kcal','car'],gain:['ses','kcal','pro','sub','sue'],keep:['ses','car','mov','pro','sue']})[g].map(k=>{const[t,v,m,u,i,a]=X[k];return{k,t,v,m,u,i,a,f:Math.min(1,v/m)}})}
+pas:['Pasos por día',pasS(w),PASM[g],'en promedio','act','hoy'],sue:['Dormir 7 horas',n('sue'),5,'noches','reloj','hoy'],mov:['Movilidad',movS(w),2,'veces','hoja','rug'],mus:['Completar tus músculos',(F=>F.filter(x=>x.f>=.8).length)(faltaM(w)),faltaM(w).length||9,'grupos','gym','sem']};
+return({lose:['kcal','pro','ses','mus','car','pas'],recomp:['ses','mus','pro','sub','kcal','car'],gain:['ses','mus','kcal','pro','sub','sue'],keep:['ses','mus','car','mov','pro','sue']})[g].map(k=>{const[t,v,m,u,i,a]=X[k];return{k,t,v,m,u,i,a,f:Math.min(1,v/m)}})}
 const notaO=l=>Math.round(l.reduce((a,x)=>a+x.f,0)/l.length*100);
 /* ---------- Ruta hacia el peso meta. Usa tu ritmo real si ya hay datos; si no, el de tus calorías ---------- */
 function ruta(){const t=target(),kg=weightNow(),g=S.p.gkg,m2=(S.p.cm/100)**2;if(!g)return{e:'sin'};const d=n1(g-kg);if(Math.abs(d)<.5)return{e:'ya'};
@@ -52,7 +52,7 @@ gain:['Descansos completos para rendir en cada serie.','Poco cardio y suave.','P
 let verG='';
 function vObj(){const t=target(),L=metasO(),g=S.p.goal,x=verG||g,c=metaDe({...S.p,goal:x},weightNow(),x==g?S.adj:0),pc=notaO(L),peor=[...L].sort((a,b)=>a.f-b.f)[0];
 return`${volver('hoy','Hoy')}<h1 class="tt">Mi objetivo</h1><section class="card"><div class="cab"><h3>${GOL[t.goal]}</h3><b class="big">${pc}%</b></div><div class="tr"><i class="ok" style="width:${pc}%"></i></div><p class="m">Lo que llevas de tus metas de esta semana.</p>${t.why?`<p class="note">${t.why}</p>`:''}${L.map(m=>`<button class="fila mto" data-a="tab" data-v="${m.a}"><span class="mini hecho ${m.f>=1?'':'k'}">${ico(m.f>=1?'ok':m.i)}</span><span class="tx"><b>${m.t}</b><span class="tr"><i class="ok" style="width:${m.f*100}%"></i></span></span><span class="nu">${mil(m.v)}<small>de ${mil(m.m)} ${m.u}</small></span></button>`).join('')}${peor.f<1?`<p class="note"><b>Lo que más te falta:</b> ${peor.t.toLowerCase()}.</p>`:'<p class="note"><b>Semana completa.</b> Cumpliste todas tus metas.</p>'}</section>
-${vRevisa()}${vRuta()}
+${vNum()}<button class="fila sola" data-a="tab" data-v="nums"><span class="mini hecho k">${ico('avance')}</span><span class="tx"><b>Tus números</b><small>Cada cálculo, con tu edad, peso y altura</small></span>${ico('ir')}</button>${vRevisa()}${vRuta()}
 <h2>Así se adapta tu plan</h2><section class="card">${chipsG(x)}<h3>${GOL[c.goal]}</h3>${x!=g&&c.goal!=x&&c.why?`<p class="note">${c.why}</p>`:''}<div class="kp"><div><b>${mil(c.k)}</b>kcal al día</div><div><b>${c.P}</b>g de proteína</div><div><b>${carMin(c.goal)}</b>min de cardio al final</div></div><ul class="lis">${COMO[c.goal].map(z=>`<li>${z}</li>`).join('')}</ul>${x==g?`${['gain','keep'].includes(c.goal)&&!cuidaP()&&repC()!='mix'&&!S.cur?'<button class="full" data-a="cfg" data-k="rep" data-v="mix">Agregar fuerza al primer ejercicio</button>':''}<p class="m">Este es tu objetivo actual. Toca otro para comparar.</p>`:S.cur?'<p class="m">Termina tu sesión para cambiar de objetivo.</p>':`<button class="p full" data-a="ogoal" data-v="${x}">${armed=='ogoal'?'Toca otra vez para confirmar':'Cambiar a este objetivo'}</button><p class="m">Cambian tus calorías, tu rutina y tus metas. Tu avance se queda.</p>`}</section>
 <h2>Músculo prioritario</h2>${vMus()}`}
 const chipsG=x=>`<div class="ch">${Object.entries(GOL).map(([k,l])=>`<button data-a="verg" data-v="${k}" aria-pressed="${x==k}">${l}</button>`).join('')}</div>`;
