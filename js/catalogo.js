@@ -1040,6 +1040,25 @@ Salsa criolla, 1 porción|35|1|6|1
 Ají molido, 1 cucharada|20|0|1|2
 Tocino, 2 tiras|85|6|0|7
 Yuca sancochada, 1 trozo|225|2|54|0`,
+"Bebidas":`Agua, 1 vaso|0|0|0|0
+Gaseosa (Inca Kola, Coca-Cola), 1 vaso|105|0|26|0
+Gaseosa (Inca Kola, Coca-Cola), personal 500 ml|210|0|53|0
+Gaseosa sin azúcar o zero, 1 vaso|1|0|0|0
+Chicha morada con azúcar, 1 vaso|110|0|27|0
+Limonada o refresco con azúcar, 1 vaso|100|0|25|0
+Café negro sin azúcar, 1 taza|3|0|0|0
+Café negro con 2 cucharaditas de azúcar, 1 taza|35|0|8|0
+Té o mate sin azúcar, 1 taza|2|0|0|0
+Té o mate con 2 cucharaditas de azúcar, 1 taza|34|0|8|0
+Cerveza, 1 vaso de 250 ml|108|1|9|0
+Cerveza, 1 botella personal de 330 ml|142|2|12|0
+Vino, 1 copa de 150 ml|125|0|4|0
+Pisco sour, 1 copa|210|2|18|0
+Chilcano de pisco, 1 vaso|165|0|13|0
+Bebida rehidratante, 500 ml|125|0|31|0
+Bebida energizante, 1 lata de 250 ml|113|1|28|0
+Batido de proteína con agua, 1 medida|125|24|3|2
+Batido de proteína con leche, 1 medida|250|32|15|9`,
 "Combos con bebida":`Leche con cocoa y 2 panes con mantequilla|575|15|84|20
 Leche con cocoa y pan con palta|420|13|52|18
 Leche con cocoa y galletas|410|12|52|17
