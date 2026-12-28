@@ -73,7 +73,7 @@ fa:b=>{Fa[b.k]=b.k=='i'?+b.v:b.v;render()},fam:b=>{Fa.m=b.v;render()},
 actir:()=>{Fa=nuevaAct();tab='act';render(1)},
 actok:()=>{const m=pt(Fa.m),k=estAct();if(!Fa.a||m<1||m>600||k>6000){$('#fa-e').textContent=!Fa.a?'Elige qué hiciste.':'Revisa los minutos: entre 1 y 600.';return}if(!isDate(Fa.d)||Fa.d>day0()){$('#fa-e').textContent='Revisa la fecha.';return}
 const x={a:Fa.a,m:Math.round(m),i:Fa.i,k};if(Fa.a=='otro'&&limpio(Fa.n,30))x.n=limpio(Fa.n,30);agregaAct(Fa.d,x);Fa=null;save();tab='hoy';render(1)},
-actdel:b=>{const l=S.act[b.d];l.splice(+b.i,1);if(!l.length)delete S.act[b.d];save();render()},
+actdel:b=>{const l=S.act[b.d],[z]=l.splice(+b.i,1);if(z)deshacer('Actividad borrada',()=>{(S.act[b.d]=S.act[b.d]||[]).splice(+b.i,0,z)});if(!l.length)delete S.act[b.d];save();render()},
 comir:b=>{Fc=nuevaCom(b.m);if(b.modo)Fc.modo=b.modo;if(b.hoy){day=day0();Fc.d=day}tab='anota';render(1)},
 fcm:b=>{Fc.m=b.v;render()},fcmodo:b=>{Fc.modo=b.v;render(1);if(b.v=='bus')$('#fc-q').focus()},
 comsel:b=>{const x=(b.de=='b'?busca(Fc.q):frecuentes())[b.i];Object.assign(Fc,{modo:'rap',n:x.n,un:x,z:'1',k:x.k,P:x.P??'',C:x.C??'',G:x.G??''});render(1)},

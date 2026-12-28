@@ -14,7 +14,9 @@ function kbAhora(c){let q=kbSeg(c);const f=kbFases(c);for(let i=0;i<f.length;i++
 const reloj=s=>{s=Math.ceil(s);return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
 const kbFoto=k=>KB[k][5]?pics({id:KB[k][5],nom:KB[k][0]}):'';
 let kbT=0,kbF=-1,luz=null;
-async function despierta(si){try{if(si&&!luz){luz=await navigator.wakeLock?.request('screen');luz?.addEventListener('release',()=>{luz=null})}else if(!si){await luz?.release();luz=null}}catch{luz=null}}
+let quiereLuz=false,pideLuz=false;
+async function despierta(si){quiereLuz=si;try{if(!si){const l=luz;luz=null;await l?.release();return}if(luz||pideLuz||document.hidden)return;pideLuz=true;const l=await navigator.wakeLock?.request('screen');pideLuz=false;if(!quiereLuz){await l?.release();return}luz=l||null;l?.addEventListener('release',()=>{if(luz==l)luz=null})}catch{pideLuz=false}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&quiereLuz)despierta(true)});
 /* El reloj sale de la hora real, así no se atrasa si la pantalla se apaga. */
 function kbCorre(){clearInterval(kbT);const c=S.kb.cur;if(!c||c.p){despierta(false);return}despierta(true);kbF=kbAhora(c)?.i??-1;
 kbT=setInterval(()=>{const c=S.kb.cur;if(!c||c.p){clearInterval(kbT);return}const a=kbAhora(c);if(!a){kbFin();return}

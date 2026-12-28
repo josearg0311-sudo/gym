@@ -2,14 +2,14 @@
    IMPORTANTE: al cambiar cualquier archivo de la app, sube este número.
    Así los teléfonos se enteran de que hay versión nueva.
    Aquí solo se guardan archivos de la app: los datos de cada uno viven en localStorage. */
-const VERSION = 10;
+const VERSION = 11;
 const CACHE = 'plan-gym-app-' + VERSION;
 const ARCHIVOS = [
   './', 'manifest.webmanifest', 'estilos.css',
   'js/ejercicios.js', 'js/comidas.js', 'js/platos.js', 'js/catalogo.js', 'js/calculos.js', 'js/guardado.js',
   'js/actividad.js', 'js/partidos.js', 'js/motiva.js', 'js/pantallas.js',
   'js/propios.js', 'js/pesa.js', 'js/nube.js', 'js/app.js',
-  'fotos1.jpg', 'fotos2.jpg', 'fotos3.jpg', 'fotos4.jpg', 'fotos5.jpg', 'fotos6.jpg',
+  'fotos1.webp', 'fotos2.webp', 'fotos3.webp', 'fotos4.webp', 'fotos5.webp', 'fotos6.webp',
   'fuentes/barlow-400.woff2', 'fuentes/barlow-500.woff2', 'fuentes/barlow-600.woff2', 'fuentes/barlow-condensed-700.woff2', 'fuentes/barlow-condensed-800i.woff2',
   'mascota/fuerza.webp', 'mascota/festeja.webp',
   'iconos/icono.svg', 'iconos/icono-180.png', 'iconos/icono-192.png', 'iconos/icono-512.png', 'iconos/icono-adaptable-512.png'

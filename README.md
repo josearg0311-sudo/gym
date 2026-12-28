@@ -1,4 +1,4 @@
-# Plan de gym y comidas
+# Modo Bestia: gym y comidas
 
 App web para celular: rutina, comidas y avance. Se abre en https://josearg0311-sudo.github.io/gym/
 

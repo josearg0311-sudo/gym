@@ -1,23 +1,23 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://cuwrdlynglhyoidmawcb.supabase.co; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'none'">
-<title>Plan de gym y comidas</title>
+<title>Modo Bestia</title>
 <meta name="description" content="Rutina de gym y comidas según tu objetivo y tus datos.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#a8121b">
+<meta name="theme-color" content="#171d20">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Plan gym">
+<meta name="apple-mobile-web-app-title" content="Modo Bestia">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="iconos/icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="iconos/icono-180.png">
 <link rel="stylesheet" href="estilos.css">
 </head><body>
 <div id="nueva" hidden role="status"><div class="w"><span><b>Hay una versión nueva.</b> Tus datos se quedan.</span><button data-a="actualizar">Actualizar</button></div></div>
-<header class="hero"><div class="w"><h1 id="ttl">Arma tu plan de gym y comidas</h1><p id="sub">Llena tus datos y sale tu rutina con fotos y tus platos con cantidades.</p><div id="hm"></div><svg id="bar" role="img" aria-label="Barra con discos"></svg></div></header>
+<header class="hero"><div class="w"><h1 id="ttl">Modo Bestia</h1><p id="sub">Tu plan de gym y comidas. Llena tus datos y sale tu rutina con fotos y tus platos con cantidades.</p><div id="hm"></div><svg id="bar" role="img" aria-label="Barra con discos"></svg></div></header>
 <main class="w" id="v"></main>
-<div id="rest" hidden role="status"><div class="w"><b class="big" id="rt"></b><button data-a="norest">Saltar</button></div></div>
-<div id="pts" hidden role="status"></div><div id="cel" hidden role="dialog" aria-label="Logro"></div><dialog id="dg"></dialog>
+<div id="rest" hidden role="status"><div class="w"><b class="big" id="rt"></b><span class="bts"><button data-a="mas30">+30 s</button><button data-a="norest">Saltar</button></span></div></div>
+<div id="des" hidden role="status"><span></span><button data-a="desh">Deshacer</button></div><div id="pts" hidden role="status"></div><div id="cel" hidden role="dialog" aria-label="Logro"></div><dialog id="dg"></dialog>
 <nav id="nav" hidden aria-label="Secciones"><div></div></nav>
 <script src="js/ejercicios.js"></script>
 <script src="js/comidas.js"></script>
