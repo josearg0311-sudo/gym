@@ -1,6 +1,6 @@
 {
   "id": "/gym/",
-  "name": "Modo Bestia: gym y comidas",
+  "name": "Modo Bestia",
   "short_name": "Modo Bestia",
   "description": "Rutina de gym y comidas según tu objetivo y tus datos.",
   "lang": "es-PE",
@@ -10,8 +10,29 @@
   "background_color": "#171d20",
   "theme_color": "#171d20",
   "icons": [
-    {"src": "iconos/icono-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "iconos/icono-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "iconos/icono-adaptable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "iconos/app-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "iconos/app-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "iconos/app-m-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "iconos/app-m-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

@@ -54,7 +54,7 @@ bajar:async(b,el)=>{const x=JSON.stringify(S),n=`respaldo-plan-gym-${day0()}.jso
 if(esIOS()&&instalada()&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name!='AbortError')el.textContent='No se pudo. Usa Copiar respaldo.'}return}
 const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);el.textContent='Descargado'},
 restore:()=>recibir($('#bk').value),siRec:()=>{const o=porRec;porRec=null;poner(o)},noRec:()=>{porRec=null;render()},
-instalar:async()=>{const p=pedir;pedir=null;if(p){p.prompt();await p.userChoice.catch(()=>{})}avisar()},
+instalar:async()=>{const p=pedir;pedir=null;if(p)try{await p.prompt();await p.userChoice}catch{}avisar()},
 actualizar:async()=>{const g=await navigator.serviceWorker.getRegistration();if(g?.waiting){cambiando=true;g.waiting.postMessage('actualizar')}else location.reload()},
 wipe:()=>{if(arm('wipe')){desF=null;$('#des').hidden=true;if(M){borrarC();return}S=blank();VN++;tema();registrar();kbCorre();A.norest();save();render(1)}}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){const k=b.id;const a=S.p&&juego(),lg=S.log.length;if($('#dg').open&&$('#dg').contains(b)&&['comir'].includes(b.dataset.a))$('#dg').close();A[b.dataset.a]({...b.dataset},b);if(a&&S.p&&!['siRec','wipe','make','restore','celige','csal'].includes(b.dataset.a))celebra(a,juego(),S.log.length>lg?['¡Sesión completa!']:[])}});
@@ -70,7 +70,7 @@ render(1);
 addEventListener('storage',e=>{if(e.key!=KEY||!e.newValue)return;try{const o=JSON.parse(e.newValue);if(o.t>S.t){load(o.p?clean(o):o);render()}}catch{}});
 if(M){dice('');sincro()}
 /* ---------- Instalar, usar sin internet y avisar de versión nueva ---------- */
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedir=e;avisar()});
+addEventListener('beforeinstallprompt',e=>{pedir=e;avisar()});
 addEventListener('appinstalled',()=>{pedir=null;avisar()});
 if('serviceWorker'in navigator){const sw=navigator.serviceWorker,aviso=()=>{$('#nueva').hidden=false};
 sw.addEventListener('message',e=>{if(e.data=='completa'){sinNet=true;avisar()}});
