@@ -2,14 +2,14 @@
    IMPORTANTE: al cambiar cualquier archivo de la app, sube este número.
    Así los teléfonos se enteran de que hay versión nueva.
    Aquí solo se guardan archivos de la app: los datos de cada uno viven en localStorage. */
-const VERSION = 18;
+const VERSION = 19;
 const CACHE = 'plan-gym-app-' + VERSION;
 // Lo necesario para abrir. Las fotos bajan después, de a pocas.
 const ARCHIVOS = [
   './', 'manifest.webmanifest', 'estilos.css',
   'js/ejercicios.js', 'js/comidas.js', 'js/platos.js', 'js/catalogo.js', 'js/calculos.js', 'js/guardado.js',
   'js/actividad.js', 'js/partidos.js', 'js/motiva.js', 'js/pantallas.js',
-  'js/propios.js', 'js/pesa.js', 'js/objetivo.js', 'js/dia.js', 'js/reloj.js', 'js/historia.js', 'js/semana.js', 'js/pro.js', 'js/biblio.js', 'js/ajusta.js', 'js/numeros.js', 'js/nube.js', 'js/app.js',
+  'js/propios.js', 'js/pesa.js', 'js/objetivo.js', 'js/dia.js', 'js/reloj.js', 'js/historia.js', 'js/semana.js', 'js/pro.js', 'js/biblio.js', 'js/ajusta.js', 'js/numeros.js', 'js/avisos.js', 'js/escaner.js', 'js/fotos.js', 'iconos/aviso.png', 'js/nube.js', 'js/app.js',
   'fuentes/barlow-400.woff2', 'fuentes/barlow-500.woff2', 'fuentes/barlow-600.woff2', 'fuentes/barlow-condensed-700.woff2', 'fuentes/barlow-condensed-800i.woff2',
   'mascota/fuerza.webp', 'mascota/festeja.webp',
   'iconos/icono.svg', 'iconos/icono-180.png'
@@ -66,4 +66,20 @@ self.addEventListener('fetch', e => {
       if (n.ok) { const k = n.clone(); caches.open(CACHE).then(c => c.put(r.mode == 'navigate' ? './' : r, k)).catch(() => {}); }
       return n;
     })));
+});
+
+// Avisos: llegan aunque la app esté cerrada.
+self.addEventListener('push', e => {
+  let o = {};
+  try { o = e.data.json(); } catch {}
+  e.waitUntil(self.registration.showNotification(String(o.t || 'Modo Bestia'), {body: String(o.b || ''), icon: 'iconos/app-192.png', badge: 'iconos/aviso.png', tag: 'gym-' + (o.k || 'x'), lang: 'es', data: String(o.k || '')}));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const k = e.notification.data;
+  e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(async l => {
+    const c = l.find(x => x.url.startsWith(self.registration.scope));
+    if (c) { c.postMessage({ir: k}); return c.focus(); }
+    return self.clients.openWindow(self.registration.scope + '?ir=' + encodeURIComponent(k));
+  }));
 });

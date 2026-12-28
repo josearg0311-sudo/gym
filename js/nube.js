@@ -7,7 +7,7 @@ let M=leeL(KC),est='',ocC=false,Rn=null,VIS=[],nubeT=0,corre=null,otraV=false,te
 if(!isObj(M)||!UID.test(M.uid))M=null;
 const orde=v=>Array.isArray(v)?v.map(orde):isObj(v)?Object.fromEntries(Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>[k,orde(v[k])])):v,tx=v=>v===undefined?'':JSON.stringify(orde(v)),ig=(a,b)=>tx(a)===tx(b),limT=o=>({...o,t:0}),copia=o=>JSON.parse(JSON.stringify(o));
 /* Junta lo de dos equipos. b = lo último que tenían igual: lo que cambió uno solo, vale; lo que se anotó en cualquiera, se queda. */
-const ENTERO=/^(cur|card|gyms|mr|dg|kb\.cur|(last|me|mf|fut|hist|dia|nt|cfg\.rec)\..+|eat\.[^.]+\..+)$/;
+const ENTERO=/^(cur|card|gyms|mr|dg|kb\.cur|(cod|last|me|mf|fut|hist|dia|nt|cfg\.rec)\..+|eat\.[^.]+\..+)$/;
 function mezcla(b,m,t,r,hayB){if(ig(m,b))return t;if(ig(t,b)||ig(m,t)||ENTERO.test(r))return m;
 if(/^agua\./.test(r))return hayB?Math.max(0,(m||0)+(t||0)-(b||0)):Math.max(m||0,t||0);
 if(Array.isArray(m)&&Array.isArray(t)){const c=x=>new Set((x||[]).map(tx)),B=c(b),Mi=c(m),T=c(t);return[...t.filter(x=>!B.has(tx(x))||Mi.has(tx(x))),...m.filter(x=>!T.has(tx(x))&&!B.has(tx(x)))]}
@@ -32,7 +32,7 @@ const vaciar=()=>{desF=null;Fw={};$('#des').hidden=true;S=blank();VN++;tema();re
 async function pasada(){const uid=M.uid,sigue=()=>{if(!M||M.uid!=uid)throw new Fallo('fuera',401)};{const g=leeL(KC);if(g?.uid==uid){M.ver=g.ver;M.unida=g.unida;M.sub=g.sub}else throw new Fallo('fuera',401)}
 for(let i=0;i<6;i++){let base=M.unida?leeL(KB0):null;const v=base?M.ver||0:0,[r]=await con('/rest/v1/gym_datos?select=version,datos'+(v?'&version=neq.'+v:''));sigue();
 if(r){const bo=!!r.datos.borrado;let o=null;if(!bo){try{o=clean(copia(r.datos))}catch{throw new Fallo('malo')}}
-if(bo){if(M.unida){vaciar();ponL(KB0,{});tab='perfil';render(1)}}
+if(bo){if(M.unida){vaciar();borraF(uid);ponL(KB0,{});tab='perfil';render(1)}}
 else if(!M.unida&&S.p&&!ig(limT(S),limT(o))){Rn=o;throw new Fallo('elige')}
 else if(ocupada())throw new Fallo('ocupada');
 else{const antes=!S.p;if(!M.unida||!base&&!S.p||base&&ig(limT(S),limT(base)))ponS(o);else ponS(juntar(base?.p?base:null,S,o));base=limT(S);
@@ -59,7 +59,7 @@ ocC=true;mal('');$('#c-es').textContent=nueva?'Creando tu cuenta...':'Entrando..
 try{const r=await pide(nueva?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{m:'POST',b:{email:c,password:k}});if(!r?.access_token||!UID.test(r.user?.id))throw new Fallo('invalid_credentials');if(M&&M.uid!=r.user.id)throw new Fallo('otra');
 M={ver:0,...(M||{}),uid:r.user.id,co:c,...llaves(r)};delete M.fin;document.activeElement?.blur();ponL(KC,M);tab=S.p?'cuenta':'perfil';render(1);await sincro();if(est!='elige')render()}catch(e){if($('#c-es')){$('#c-es').textContent='';mal(MALC[e.c]||'No se pudo. Prueba otra vez en un momento.')}}finally{ocC=false}}
 const fueraC=()=>{clearTimeout(nubeT);ponL(KC,null);ponL(KB0,null);M=null;VIS=[];Rn=null;armed='';dice('');vaciar();tab='perfil';render(1)};
-async function salirC(){if(armed!='sal'){await sincro();await corre;if(M&&(est!='ok'||S.p&&!ig(limT(S),limT(leeL(KB0)||{})))){arm('sal');return}}const m=M;fueraC();if(m&&!m.fin)pide('/auth/v1/logout?scope=local',{m:'POST',acc:m.acc}).catch(()=>{})}
+async function salirC(){if(armed!='sal'){await sincro();await corre;if(M&&(est!='ok'||S.p&&!ig(limT(S),limT(leeL(KB0)||{})))){arm('sal');return}}if(Av.on)await apagaAv();const m=M;fueraC();if(m&&!m.fin)pide('/auth/v1/logout?scope=local',{m:'POST',acc:m.acc}).catch(()=>{})}
 const resum=o=>`${esc(o.p.name)}. Sesiones: ${o.log.length}. Días con comidas: ${Object.keys(o.eat).length}. Pesajes: ${o.w.length}.`;
 function vCuenta(){const v=volver('perfil',S.p?'Perfil':'Volver');if(M&&Rn&&S.p)return`${v}<h1 class="tt">¿Cuáles usamos?</h1><p>Tu cuenta y este teléfono tienen datos distintos. Elige con cuáles te quedas.</p><section class="card"><h3>Los de tu cuenta</h3><p>${resum(Rn)}</p><button class="p full" data-a="celige" data-v="nube">Usar los de mi cuenta</button></section><section class="card"><h3>Los de este teléfono</h3><p>${resum(S)}</p><button class="full" data-a="celige" data-v="aqui">${armed=='aqui'?'Toca otra vez: borra los de la cuenta':'Usar los de este teléfono'}</button></section><p class="note">Los que no elijas se pierden. Si dudas, primero descarga un respaldo de este teléfono.</p><div class="ch"><button data-a="bajar">Descargar respaldo</button><button data-a="cno">No unir y salir</button></div>`;
 if(M&&!M.fin)return`${v}<h1 class="tt">Tu cuenta</h1><section class="card"><p><b class="cor">${esc(M.co)}</b></p><p id="estn" role="status">${ESTN[est]||''}</p><button class="full" data-a="csin">Sincronizar ahora</button></section><p class="m">Entra con la misma cuenta en otro equipo y verás lo mismo. Tu peso, comidas y medidas solo los ves tú.</p><button class="full" data-a="csal">${armed=='sal'?'Hay cambios sin subir. Toca otra vez y se pierden':'Cerrar sesión'}</button><p class="m">Al cerrar sesión, tus datos salen de este teléfono y se quedan en tu cuenta.</p>`;
@@ -73,7 +73,7 @@ try{const[r]=await con('/rest/v1/gym_datos?select=version');Rn=null;M.unida=1;M.
 cno:()=>{const m=M;ponL(KC,null);ponL(KB0,null);M=null;Rn=null;dice('');tab='perfil';save();render(1);pide('/auth/v1/logout?scope=local',{m:'POST',acc:m.acc}).catch(()=>{})},
 redq:b=>{S.red=S.red.filter(x=>x!=b.v);save();render();luego(300)},reda:b=>{if(!S.red.includes(b.v)&&S.red.length<20)S.red.push(b.v);save();render();luego(300)}};
 /* Borrar todo, con cuenta: también en la nube y en tus otros equipos. Sin internet no se hace a medias. */
-async function borrarC(){if(M.fin){$('#wpm').textContent='Tu sesión venció. Entra de nuevo para borrar también tu cuenta.';return}try{clearTimeout(nubeT);await corre;await con('/rest/v1/gym_amigos?user_id=eq.'+M.uid,{m:'DELETE'});await con('/rest/v1/gym_datos?user_id=eq.'+M.uid,{m:'PATCH',b:{datos:{borrado:1}}});M.ver=0;M.unida=0;M.sub='';VIS=[];ponL(KB0,null);ponL(KC,M);vaciar();render(1)}catch(e){if($('#wpm'))$('#wpm').textContent=e.c=='red'?'Para borrar también tu cuenta necesitas internet.':'No se pudo borrar. Prueba otra vez.'}}
+async function borrarC(){if(M.fin){$('#wpm').textContent='Tu sesión venció. Entra de nuevo para borrar también tu cuenta.';return}try{clearTimeout(nubeT);await corre;await con('/rest/v1/gym_amigos?user_id=eq.'+M.uid,{m:'DELETE'});await con('/rest/v1/gym_datos?user_id=eq.'+M.uid,{m:'PATCH',b:{datos:{borrado:1}}});M.ver=0;M.unida=0;M.sub='';VIS=[];ponL(KB0,null);ponL(KC,M);vaciar();await borraF(M.uid);if(Av.on)await apagaAv();render(1)}catch(e){if($('#wpm'))$('#wpm').textContent=e.c=='red'?'Para borrar también tu cuenta necesitas internet.':'No se pudo borrar. Prueba otra vez.'}}
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='fcu')entrarC(false)});document.addEventListener('input',()=>{tecla=Date.now()});
 addEventListener('online',()=>luego(500));document.addEventListener('visibilitychange',()=>{if(M)document.hidden?est!='ok'||sincro():sincro()});setInterval(()=>{if(M&&!document.hidden&&!corre)sincro()},9e4);
 // Si en otra pestaña entró o salió alguien, esta se recarga para no mezclar cuentas.
