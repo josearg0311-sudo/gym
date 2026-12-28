@@ -1,7 +1,7 @@
 /* ---------- Tu plato: junta todo lo que comiste y lo anota de una vez ---------- */
 /* Hora típica de cada momento, para abrir en el que toca. Muy lejos de todos es un extra. */
 const HMOM={Desayuno:480,'Media mañana':630,Almuerzo:810,'Media tarde':990,Cena:1200,'Antes de dormir':1350};
-function momA(d=day||day0()){const ms=MEALS[S.p.meals],e=S.eat[d]||{};if(d!=day0()){const i=ms.findIndex((_,i)=>!Object.entries(e).some(([k,x])=>k==i||x.m===i));return i<0?'x':String(i)}
+function momA(d=day||day0()){const ms=MEALS[S.p.meals],e=S.eat[d]||{};if(d!=diaMad()){const i=ms.findIndex((_,i)=>!Object.entries(e).some(([k,x])=>k==i||x.m===i));return i<0?'x':String(i)}
 const t=minA()<240?minA()+1440:minA(),h=i=>HMOM[ms[i][1]],i=ms.reduce((a,_,j)=>Math.abs(h(j)-t)<Math.abs(h(a)-t)?j:a,0);return Math.abs(h(i)-t)>(i==ms.length-1&&t>h(i)?240:150)?'x':String(i)}
 const nomMo=m=>m=='x'?'Extra':MEALS[S.p.meals][m][1];
 /* Cada cosa del plato: m son sus valores por unidad de medida; q, cuánto; u: p porción, g gramos, l mililitros, u unidad. */

@@ -7,7 +7,8 @@ const esVerde=x=>{PLN=PLN||new Map(D.concat(DR).map(d=>[d.n,d.x.some(q=>VEG.incl
 const totC=()=>S.p.meals<4?+S.p.meals:S.p.meals-1;
 const nCom=d=>{const e=S.eat[d]||{},s=new Set;for(const[k,x]of Object.entries(e))if(!x.k&&x.z)continue;else if(/^\d$/.test(k))s.add(+k);else if(x.m!=null)s.add(x.m);return s.size};
 const vasosD=d=>Math.max(6,Math.min(10,Math.round(weightNow()/11.5)))+((S.act[d]||[]).length?2:0);
-const nSes=d=>Math.max((S.act[d]||[]).filter(x=>!SUAVE.test(x.n||'')).length,S.log.filter(l=>l.d==d).length);
+/* Una caminata o un estiramiento corto suma calorías, pero no vale como entreno. */
+const nSes=d=>Math.max((S.act[d]||[]).filter(x=>!SUAVE.test(x.n||'')&&!(['caminata','yoga'].includes(x.a)&&x.m<20)).length,S.log.filter(l=>l.d==d).length);
 /* Resumen de un día. Al borrarse el detalle (60 días) queda guardado en S.hist para no perder puntos ni racha. */
 const sello=d=>una('s'+d,()=>selloDe(d));
 function selloDe(d){if(S.hist[d]&&!S.eat[d])return S.hist[d];const c=comido(d),t=meta(d),n=nCom(d),r=c.k/t.k;return{c:n>=totC()?1:0,p:c.P>=t.P*.9?1:0,j:n>=totC()&&r>=.86&&r<=1.12?1:0,v:Object.values(S.eat[d]||{}).filter(esVerde).length}}

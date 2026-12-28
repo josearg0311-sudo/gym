@@ -996,7 +996,9 @@ Yogur griego con fruta|200|15|24|5
 Yogur natural, 1 vaso|140|8|11|7
 Yogur griego, 1 pote|135|15|7|5
 Zanahoria en bastones, 1 taza|50|1|12|0`,
-"Porciones sueltas":`Arroz blanco, 1 taza|195|4|45|0
+"Porciones sueltas":`Pan integral, 2 tajadas|140|7|24|2
+Pan de molde blanco, 2 tajadas|140|4|26|2
+Arroz blanco, 1 taza|195|4|45|0
 Arroz blanco, media taza|95|2|22|0
 Arroz graneado, 1 plato|395|7|78|6
 Atún en agua, 1 lata|130|30|0|1

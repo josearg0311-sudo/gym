@@ -2,7 +2,7 @@
 const gymD=w=>new Set(S.log.filter(l=>l.d>=w&&l.d<=addD(w,6)).map(l=>l.d));
 const puedeG=d=>!S.dg.length||S.dg.includes(dow(d));
 /* Qué día de rutina toca en una fecha, con el mismo criterio que usa Hoy. */
-function eligeP(st,d,pl){const n=pl.length,i=st.next%n,cerca=partido(d)||partido(addD(d,1))||partido(addD(d,-1))||(d==day0()&&sinPierna());if(!pl[i].pier||!cerca||(d==day0()&&S.fz==pl[i].k))return{i};
+function eligeP(st,d,pl){const n=pl.length,i=st.next%n,cerca=partido(d)||partido(addD(d,1))||partido(addD(d,-1))||cansaP(addD(d,-1))||(d==day0()&&sinPierna());if(!pl[i].pier||!cerca||(d==day0()&&S.fz==pl[i].k))return{i};
 for(let j=1;j<n;j++){const q=(i+j)%n;if(q<i&&st.ade.length)break;if(!pl[q].pier&&!st.ade.includes(pl[q].k))return{i:q,mov:pl[i].n}}return{i,mal:partido(d)||partido(addD(d,1))?2:1}}
 function sigueP(st,k,pl){const n=pl.length;if(pl[st.next%n].k!=k){if(!st.ade.includes(k))st.ade.push(k);return}st.next=(st.next+1)%n;for(let j=0;j<n&&st.ade.includes(pl[st.next].k);j++){st.ade=st.ade.filter(x=>x!=pl[st.next].k);st.next=(st.next+1)%n}}
 const zona=x=>/^full/.test(x.k)?'c':x.pier?'p':'t';
