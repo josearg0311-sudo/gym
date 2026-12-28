@@ -200,16 +200,18 @@ torso:['Torso A',[slot('pe','c',1,1),slot('re','c',1,1),slot('ho','m',1,2),slot(
 pierna:['Pierna A',[slot('cu','c',1,1),slot('ca','m',3,1),slot('ex','a',1,3),slot('fe','a',1,2),slot('pa','z',1,3),slot('gl','z',1,4,'gain recomp lose'),slot('co','t',5,4)]],
 torsoB:['Torso B',[slot('ja','c',3,1),slot('pi','c',1,1),slot('re','m',4,2),slot('fl','a',1,2),slot('po','z',1,3),slot('bi','a',5,3),slot('tr','a',2,3),slot('la','z',3,4),slot('co','t',3,5)]],
 pierna2:['Pierna B',[slot('ca','c',2,1),slot('cu','m',2,1),slot('fe','a',2,2),slot('za','m',2,3,'keep gain recomp'),slot('ex','a',1,3,'lose gain'),slot('pa','z',2,3),slot('ad','z',1,4),slot('co','t',4,4)]],
-empuje:['Empuje: pecho, hombros y tríceps',[slot('pi','c',1,1),slot('ho','m',1,1),slot('fl','a',1,2),slot('la','z',3,2),slot('tr','a',2,2),slot('pe','m',4,4),slot('co','t',2,5)]],
-tiron:['Tirón: espalda y bíceps',[slot('ja','c',3,1),slot('re','m',4,1),slot('po','z',1,2),slot('bi','a',4,2),slot('ja','a',5,4,'gain recomp'),slot('bi','a',5,4),slot('co','t',3,4)]],
-empuje2:['Empuje B',[slot('pe','c',1,1),slot('ho','m',3,1),slot('pi','m',2,3),slot('la','z',1,2),slot('tr','a',4,2),slot('fl','a',2,4),slot('co','t',5,5)]],
-tiron2:['Tirón B',[slot('re','c',1,1),slot('ja','m',1,1),slot('po','z',3,2),slot('bi','a',1,2),slot('re','a',5,4,'gain'),slot('co','t',4,4)]],
+empuje:['Pecho, hombros y tríceps',[slot('pi','c',1,1),slot('ho','m',1,1),slot('fl','a',1,2),slot('la','z',3,2),slot('tr','a',2,2),slot('pe','m',4,4),slot('co','t',2,5)]],
+tiron:['Espalda y bíceps',[slot('ja','c',3,1),slot('re','m',4,1),slot('po','z',1,2),slot('bi','a',4,2),slot('ja','a',5,4,'gain recomp'),slot('bi','a',5,4),slot('co','t',3,4)]],
+empuje2:['Pecho, hombros y tríceps B',[slot('pe','c',1,1),slot('ho','m',3,1),slot('pi','m',2,3),slot('la','z',1,2),slot('tr','a',4,2),slot('fl','a',2,4),slot('co','t',5,5)]],
+tiron2:['Espalda y bíceps B',[slot('re','c',1,1),slot('ja','m',1,1),slot('po','z',3,2),slot('bi','a',1,2),slot('re','a',5,4,'gain'),slot('co','t',4,4)]],
 fullA:['Cuerpo completo A',[slot('cu','c',1,1),slot('pe','c',1,1),slot('re','c',1,1),slot('fe','a',1,2),slot('la','z',1,3),slot('tr','a',1,3),slot('pa','z',1,4),slot('co','t',1,4)]],
 fullB:['Cuerpo completo B',[slot('ca','c',3,1),slot('ja','c',1,1),slot('pi','m',1,1),slot('ex','a',1,2),slot('po','z',1,3),slot('bi','a',1,3),slot('gl','z',1,4),slot('co','t',5,4)]],
 fullC:['Cuerpo completo C',[slot('cu','m',2,1),slot('re','m',4,1),slot('ho','m',1,1),slot('fl','a',1,2),slot('ca','m',2,2),slot('bi','a',5,3),slot('tr','a',2,3),slot('pa','z',2,4),slot('co','t',3,5)]],
 arriba:['Torso ligero y core',[]]};
 // Qué días hay según cuántos entrenas: cada músculo se trabaja al menos 2 veces por semana.
 const SEMANA={2:['fullA','fullB'],3:['fullA','fullB','fullC'],4:['torso','pierna','torsoB','pierna2'],5:['torso','pierna','empuje','tiron','pierna2'],6:['empuje','tiron','pierna','empuje2','tiron2','pierna2']};
+/* La misma semana, repartida por músculos. */
+const SEMMUS={3:['empuje','tiron','pierna'],4:['empuje','pierna','tiron','pierna2'],5:['empuje','tiron','pierna','empuje2','tiron2'],6:SEMANA[6]};
 const DEPIERNA=['pierna','pierna2'];
 /* Cada objetivo cambia series, repeticiones, descansos y qué ejercicios entran.
    s: series por tipo; r: repeticiones por tipo; d: descanso en segundos [principal, medio, aislado]. */

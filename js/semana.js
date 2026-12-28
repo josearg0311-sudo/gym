@@ -14,7 +14,7 @@ if(si||p)seg++;else seg=0;if(seg>tope)c+=48;if(seg>6)c+=80}
 c+=Math.abs(meta-g)*(g<meta?90:200);if(!best||c<best.c)best={c,r,st,g,pre,seg}}return best}
 let SP0={};
 /* Solo se rehace si cambia algo que la mueve: marcar series o tomar agua no la recalcula. */
-const claveS=()=>una('ks',()=>{const h=day0(),w=addD(monday(),-7),A={};for(let i=0;i<14;i++){const d=addD(w,i);if(S.act[d])A[d]=S.act[d].map(x=>[x.a,x.m,x.n])}return JSON.stringify([h,S.p,S.log.length,S.log.slice(-9),A,S.dia[h],S.par,S.dg,S.gy,S.gyms,S.alt,S.next,S.ade,S.fz,S.cfg.ser,S.cfg.rep,S.cfg.mus,S.sue[h],S.kb.log.length,Object.keys(S.last).length,Object.entries(S.me).map(([k,e])=>[k,e.del,e.dz]),S.adj,weightNow()])});
+const claveS=()=>una('ks',()=>{const h=day0(),w=addD(monday(),-7),A={};for(let i=0;i<14;i++){const d=addD(w,i);if(S.act[d])A[d]=S.act[d].map(x=>[x.a,x.m,x.n])}return JSON.stringify([h,S.p,S.log.length,S.log.slice(-9),A,S.dia[h],S.par,S.dg,S.gy,S.gyms,S.alt,S.next,S.ade,S.fz,S.cfg.ser,S.cfg.rep,S.cfg.mus,S.cfg.div,S.sue[h],S.kb.log.length,Object.keys(S.last).length,Object.entries(S.me).map(([k,e])=>[k,e.del,e.dz]),S.adj,weightNow()])});
 const semP=()=>{const k=claveS();if(SP0.k!=k)SP0={k,v:armaSem()};return SP0.v};
 function armaSem(){const pl=plan(),h=day0(),w=monday(),hechos=gymD(w),yaHoy=hechos.has(h),st={next:S.next,ade:[...S.ade]},ds=diasS(w).filter(d=>d>h||d==h&&!yaHoy),ayer=addD(h,yaHoy?0:-1),ul=[...S.log].reverse().find(l=>l.d==ayer),dk=ul&&pl.find(x=>x.k==ul.k);
 let seg=0;for(let d=ayer;seg<7&&nSes(d)>0;d=addD(d,-1))seg++;const meta=Math.max(0,S.p.days-hechos.size),ad=meta>0&&ds.length>0&&fueraP().length>0,a=ad?{...armaAd(ds,meta,seg),st}:mejorS(ds,meta,st,pl,dk?zona(dk):'',seg);
