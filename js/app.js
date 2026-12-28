@@ -1,0 +1,69 @@
+/* ---------- Render y acciones ---------- */
+const PADRE={platos:'comidas',ejer:'rutina',pesa:'hoy',act:'hoy',anota:'comidas',part:'hoy',rec:'avance',med:'hoy',ami:'perfil',recs:'perfil',guia:'perfil',cuenta:'perfil'};
+function render(top){if(!S.p&&tab!='cuenta')tab='perfil';$('#nav').hidden=!S.p;$('#nav div').innerHTML=[['hoy','Hoy'],['rutina','Gym'],['comidas','Comidas'],['avance','Avance'],['perfil','Perfil']].map(([k,l])=>`<button data-a="tab" data-v="${k}" ${k==(PADRE[tab]||tab)?'aria-current="page"':''}>${ico(k=='rutina'?'gym':k)}${l}</button>`).join('');
+$('.hero').hidden=tab=='cuenta'||!!S.p&&(tab!='hoy'||!!S.cur);if(S.p){$('#ttl').textContent=`${saludo()}, ${S.p.name}`;$('#sub').textContent=nice(day0()).replace(/^./,c=>c.toUpperCase())}else{$('#ttl').textContent='Arma tu plan de gym y comidas';$('#sub').textContent='Llena tus datos y sale tu rutina con fotos y tus platos con cantidades.'}
+$('#hm').innerHTML=$('.hero').hidden?'':cabeza();document.body.dataset.tab=S.p?S.cur&&tab=='hoy'?'ses':tab:'nuevo';$('#v').classList.remove('entra');if(top){void $('#v').offsetWidth;$('#v').classList.add('entra')}
+const open=[...document.querySelectorAll('#v details')].map(d=>d.open),y=scrollY;$('#v').innerHTML={hoy:vHoy,rutina:vRut,comidas:vCom,avance:vAva,perfil:vPerfil,platos:vPlatos,ejer:vEjer,pesa:vPesa,act:vAct,anota:vAnota,part:vPart,rec:vRec,med:vMed,ami:vAmi,recs:vRecs,guia:vGuia,cuenta:vCuenta}[tab]();if(!top){document.querySelectorAll('#v details').forEach((d,i)=>{if(i in open)d.open=open[i]});scrollTo(0,y)}else scrollTo(0,0);bar();chart()}
+let end=0,tick=0;const rest=s=>{end=Date.now()+s*1e3;clearInterval(tick);const f=()=>{const r=Math.ceil((end-Date.now())/1e3);if(r<=0){clearInterval(tick);$('#rt').textContent='Siguiente serie';try{navigator.vibrate?.(300)}catch{}setTimeout(()=>{if(Date.now()>=end)$('#rest').hidden=true},4000);return}$('#rt').textContent=`Descanso ${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}`};$('#rest').hidden=false;f();tick=setInterval(f,500)};
+const arm=k=>{if(armed==k){armed='';return true}armed=k;render();setTimeout(()=>{if(armed==k){armed='';render()}},4000);return false};
+function make(){const d=S.d,m=[],r=(k,a,b)=>{const x=pt(d[k]);return x>=a&&x<=b};for(const k in Q)if(d[k]==null)m.push(Q[k][0].toLowerCase());if(!String(d.name||'').trim())m.unshift('nombre');if(!r('age',14,90))m.push('edad (14 a 90)');if(!r('cm',130,220))m.push('talla en cm (130 a 220)');if(!S.p&&!r('kg',35,250))m.push('peso en kg (35 a 250)');
+if(m.length)return'Falta o hay que revisar: '+m.join(', ')+'.';const kg=S.p?weightNow():pt(d.kg),g=pt(d.gkg);if(g){const b=g/(d.cm=pt(d.cm),d.cm/100)**2;if(b<18.5||b>45||g<35)return'Ese peso meta no es saludable para tu talla. Pon otro o déjalo vacío.'}
+const p=JSON.parse(JSON.stringify(d));p.name=p.name.trim();p.age=pt(d.age);p.cm=pt(d.cm);p.kg=kg;p.gkg=g||'';for(const k of['days','sport','job','lvl','mins','meals'])p[k]=+d[k];if(S.p&&S.p.days!=p.days){S.next=0;S.ade=[];S.fz=''}
+// Con otra cantidad de comidas, lo ya anotado hoy queda como extra.
+if(S.p&&S.p.meals!=p.meals){S.pick={};S.pag={};for(const[k,x]of Object.entries(S.eat[day0()]||{})){delete x.m;if(/^\d$/.test(k)){S.eat[day0()]['x'+(+k+1)]={...x,o:1};delete S.eat[day0()][k]}}}if(S.p&&(S.p.goal!=p.goal)){S.adj=0;S.adjAt=day0()}const first=!S.p;S.p=p;S.cur=null;if(first){S.w=[[day0(),kg]];navigator.storage?.persist?.().catch(()=>{})}tab='hoy';save();render(1)}
+/* Un respaldo solo reemplaza lo que hay si la persona lo confirma. */
+function poner(o){load(o);if(S.kb.cur&&!S.kb.cur.p)S.kb.cur.p=S.kb.cur.v;kbCorre();day=null;abre=null;tab='hoy';A.norest();save();render(1)}
+function recibir(x){let o;try{o=clean(JSON.parse(x))}catch{$('#bkm').textContent='Ese texto o archivo no es un respaldo válido.';return}if(!S.p){poner(o);return}porRec=o;render();$('#conf').scrollIntoView({block:'center'})}
+/* Series vacías con el peso que te toca hoy. */
+const vacias=x=>{const l=S.last[x.id]?.s,c=consejo(x);return Array.from({length:x.sets},(_,j)=>[x.sec||!l?'':String((c.sube||c.kg&&c.kg<Math.max(...l.map(s=>s[0]))?c.kg:(l[j]||l[l.length-1])[0])||''),'',0])};
+const A={...AP,...AK,...AC,...APa,...AM,...AN,
+one:b=>{S.d[b.k]=b.v;save();render()},multi:b=>{const a=S.d[b.k],i=a.indexOf(b.v);i<0?a.push(b.v):a.splice(i,1);save();render()},
+make:()=>{const e=make();if(e)$('#err').textContent=e},tab:b=>{tab=b.v;porRec=null;Fm=null;Fa=null;Fc=null;elige='';abre=null;if(b.v=='hoy')day=null;render(1)},day:b=>{day=b.v;abre=null;render()},
+abre:b=>{abre=+b.v;render();$('#m-'+b.v)?.scrollIntoView({block:'start'})},vercom:b=>{day=day0();abre=+b.v;tab='comidas';render(1);$('#m-'+b.v)?.scrollIntoView({block:'start'})},
+elige:b=>{elige=elige==b.k?'':b.k;render()},carc:b=>{S.cur.car.c=S.cur.car.c==b.v?'':b.v;save();render()},cari:b=>{S.cur.car.i=+b.v;save();render()},
+start:b=>{const pl=plan(),d=pl[b.v??toca(pl).i];S.cur={k:d.k,d:day0(),t0:Date.now(),s:Object.fromEntries(d.xs.map(x=>[x.key,vacias(x)]))};save();render(1)},
+set:b=>{const x=plan().find(q=>q.k==S.cur.k).xs.find(q=>q.key==b.k),s=S.cur.s[b.k],c=s[b.j];c[2]=c[2]?0:1;if(c[2]){if(!pt(c[1]))c[1]=String(x.a);const n=s[+b.j+1];if(n&&!n[0])n[0]=c[0];rest(x.rest)}save();render()},
+norest:()=>{end=0;clearInterval(tick);$('#rest').hidden=true},
+alt:b=>{const x=plan().flatMap(d=>d.xs).find(q=>q.key==b.k);S.alt[b.k]=b.v;elige='';if(S.cur?.s[b.k])S.cur.s[b.k]=vacias({...x,id:b.v,sec:SEG.includes(b.v)});save();render();$('#ex-'+CSS.escape(b.k))?.scrollIntoView({block:'nearest'})},
+fin:()=>{const c=S.cur,d=plan().find(q=>q.k==c.k),x=d.xs.map(q=>[q.id,c.s[q.key].filter(s=>s[2]).map(s=>[pt(s[0]),pt(s[1])])]).filter(q=>q[1].length);if(!x.length){if(arm('quit')){S.cur=null;save();render(1)}return}
+for(const[id,s]of x)S.last[id]={d:c.d,s};const q=c.car,cm=q&&CAR[q.c]?Math.min(300,Math.round(pt(q.m))):0,l={d:c.d,k:d.k,x};if(cm>0){l.car={c:q.c,m:cm,i:q.i};S.card={c:q.c,m:cm,i:q.i}}S.log.push(l);
+// Minutos de pesas: los del reloj si son creíbles; si no, un estimado por series hechas.
+const n=x.reduce((a,q)=>a+q[1].length,0),tot=d.xs.reduce((a,q)=>a+q.sets,0),est=Math.max(5,Math.round(d.min*Math.min(1,n/tot))),real=Math.round((Date.now()-(c.t0||0))/6e4)-cm,m=c.t0&&real>=est*.6&&real<=est*1.8?real:est,g=d.pier?1.2:1;
+agregaAct(c.d,{a:'gym',n:'Gym: '+d.n.split(':')[0],m,i:1,k:Math.round(kcalMet(ACT.gym[1][1],m)*g/5)*5});if(cm>0)agregaAct(c.d,{a:'gym',n:'Cardio: '+CAR[q.c][0].replace('Caminadora, ',''),m:cm,i:q.i,k:kcalMet(CAR[q.c][1][q.i],cm)});
+avanza(d.k);S.cur=null;A.norest();save();render(1)},
+quit:()=>{if(arm('quit')){S.cur=null;A.norest();save();render(1)}},setnext:b=>{S.next=+b.v;S.ade=[];S.fz=plan()[b.v].k;S.cur=null;tab='hoy';save();render(1)},
+swap:b=>{S.pag[b.k]=(S.pag[b.k]||0)+1;save();render()},pick:b=>{S.pick[b.k]=/^\d+$/.test(b.v)?+b.v:b.v;save();render();$('#m-'+b.m)?.scrollIntoView({block:'start'})},
+eat:b=>{const e=S.eat[day]||(S.eat[day]={});if(e[b.m])delete e[b.m];else{const m=menu(dow(day),meta(day),e)[b.m];e[b.m]={n:m.d.n,k:m.k,P:m.P,C:m.C,G:m.G};abre=null}save();render();if(e[b.m])scrollTo(0,0)},
+del:b=>{delete S.eat[day][b.k];save();render()},
+weigh:()=>{const k=pt($('#w-k').value),d=$('#w-d').value;if(k<35||k>250||!d||d>day0()){$('#wm').textContent='Revisa el peso y la fecha.';return}S.w=S.w.filter(x=>x[0]!=d);S.w.push([d,n1(k)]);S.w.sort((a,b)=>a[0]<b[0]?-1:1);save();render()},
+wdel:b=>{if(S.w.length>1)S.w=S.w.filter(x=>x[0]!=b.v);save();render()},adj:b=>{S.adj+=+b.v;S.adjAt=day0();save();render()},
+copy:async(b,el)=>{const x=JSON.stringify(S);try{await navigator.clipboard.writeText(x);el.textContent='Copiado'}catch{$('#bk').value=x;$('#bk').closest('details').open=true;$('#bkm').textContent='Mantén presionado el texto para copiarlo.'}},
+bajar:async(b,el)=>{const x=JSON.stringify(S),n=`respaldo-plan-gym-${day0()}.json`,f=new File([x],n,{type:'application/json'});
+// En la app instalada de iPhone, el menú Compartir es la forma segura de guardar en Archivos.
+if(esIOS()&&instalada()&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name!='AbortError')el.textContent='No se pudo. Usa Copiar respaldo.'}return}
+const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);el.textContent='Descargado'},
+restore:()=>recibir($('#bk').value),siRec:()=>{const o=porRec;porRec=null;poner(o)},noRec:()=>{porRec=null;render()},
+instalar:async()=>{const p=pedir;pedir=null;if(p){p.prompt();await p.userChoice.catch(()=>{})}avisar()},
+actualizar:async()=>{const g=await navigator.serviceWorker.getRegistration();if(g?.waiting){cambiando=true;g.waiting.postMessage('actualizar')}else location.reload()},
+wipe:()=>{if(arm('wipe')){if(M){borrarC();return}S=blank();VN++;tema();registrar();kbCorre();A.norest();save();render(1)}}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){const k=b.id;const a=S.p&&juego(),lg=S.log.length;if($('#dg').open&&$('#dg').contains(b)&&['comir'].includes(b.dataset.a))$('#dg').close();A[b.dataset.a]({...b.dataset},b);if(a&&S.p&&!['siRec','wipe','make','restore','celige','csal'].includes(b.dataset.a))celebra(a,juego(),S.log.length>lg?['¡Sesión completa!']:[])}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id=='ef'&&t.files[0]){leerFoto(t.files[0]);return}if(t.id=='ms'&&t.value){Fm.x.push([t.value,'']);Fm.av='';render();return}const f=e.target.id=='bf'&&e.target.files[0];if(!f)return;if(f.size>2e7){$('#bkm').textContent='Ese archivo es muy grande para ser un respaldo.';return}f.text().then(recibir,()=>{$('#bkm').textContent='No se pudo leer el archivo.'})});
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(d.m&&Fm){Fm[d.m]=t.value;cambioM()}else if(d.mg&&Fm){Fm.x[d.mg][1]=t.value;cambioM();$('#mt').textContent=totalM()}else if(d.d){S.d[d.d]=t.type=='checkbox'?t.checked:t.value;save()}else if(d.s&&S.cur){S.cur.s[d.s][d.j][d.f]=t.value;save()}else if(d.fa){Fa[d.fa]=t.value;if(d.fa=='d'){if(isDate(t.value)&&t.value<=day0())render();return}$('#fa-k').innerHTML=txtAct()}else if(d.fc){Fc[d.fc]=t.value;if(d.fc=='q')$('#fc-r').innerHTML=vRes();else if(d.fc=='tx'&&Fc.l)Fc.l=null}else if(d.car&&S.cur){S.cur.car[d.car]=t.value;save()}else if(d.rc){const x=recD().find(q=>q[0]==d.rc);S.cfg.rec[d.rc]=[+t.checked,x[2]];save()}else if(d.rh){if(!/^\d\d:\d\d$/.test(t.value))return;const x=recD().find(q=>q[0]==d.rh);S.cfg.rec[d.rh]=[x[3],t.value];save()}else if(d.pm){S.cfg.pm=Math.max(0,Math.min(9999,pt(t.value)));save()}else if(d.pr){const v=pt(t.value);if(v>=0&&v<=999)S.pre[d.pr]=v;save()}else if(t.id=='pd'){Fp.d=t.value}else if(d.shop){S.shop[d.shop]=t.checked?monday():'';save()}});
+new ResizeObserver(()=>{bar();chart()}).observe(document.body);
+// Si lo guardado estuviera dañado, se aparta una copia en vez de pisarlo.
+let raw=null;try{raw=localStorage.getItem(KEY);const o=JSON.parse(raw);if(o)load(o.p?clean(o):o)}catch{S=blank();try{if(raw)localStorage.setItem(KEY+'-dañado',raw)}catch{}}
+// Si la app se cerró a mitad de una sesión de pesa rusa, vuelve en pausa.
+if(S.kb.cur&&!S.kb.cur.p)S.kb.cur.p=S.kb.cur.v;
+render(1);
+// La app abierta en dos ventanas: manda lo último que se guardó.
+addEventListener('storage',e=>{if(e.key!=KEY||!e.newValue)return;try{const o=JSON.parse(e.newValue);if(o.t>S.t){load(o.p?clean(o):o);render()}}catch{}});
+if(M){dice('');sincro()}
+/* ---------- Instalar, usar sin internet y avisar de versión nueva ---------- */
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedir=e;avisar()});
+addEventListener('appinstalled',()=>{pedir=null;avisar()});
+if('serviceWorker'in navigator){const sw=navigator.serviceWorker,aviso=()=>{$('#nueva').hidden=false};
+sw.ready.then(()=>{sinNet=true;avisar()});
+sw.addEventListener('controllerchange',()=>{if(cambiando)location.reload()});
+sw.register('sw.js',{updateViaCache:'none'}).then(g=>{if(g.waiting&&sw.controller)aviso();
+g.addEventListener('updatefound',()=>{const n=g.installing;n?.addEventListener('statechange',()=>{if(n.state=='installed'&&sw.controller)aviso()})});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)g.update().catch(()=>{})})}).catch(()=>{})}
