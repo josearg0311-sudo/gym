@@ -1,6 +1,10 @@
 /* ---------- Cálculos ---------- */
 const n1=x=>Math.round(x*10)/10,weightNow=()=>S.w.length?S.w[S.w.length-1][1]:+S.p.kg;
-function target(p=S.p,kg=weightNow(),adj=S.adj){const m=p.cm/100,bmi=kg/m/m,age=+p.age,bmr=10*kg+6.25*p.cm-5*age+(p.sex=='m'?5:-161);
+/* Mientras se arma una pantalla los datos no cambian: cada cálculo se hace una sola vez. */
+let MEM=null;
+const una=(k,f)=>MEM?k in MEM?MEM[k]:MEM[k]=f():f();
+function target(p,kg,adj){return p?metaDe(p,kg??weightNow(),adj??S.adj):una('t',()=>metaDe(S.p,weightNow(),S.adj))}
+function metaDe(p,kg,adj){const m=p.cm/100,bmi=kg/m/m,age=+p.age,bmr=10*kg+6.25*p.cm-5*age+(p.sex=='m'?5:-161);
 let goal=p.goal,why='';if(age<18){goal='keep';why='Tienes menos de 18: la app no te pone déficit. Para cambiar de peso, ve con un nutricionista.'}else if(p.med){goal='keep';why='Marcaste una condición, medicación o embarazo: la app usa calorías de mantenimiento. Pide a tu médico o nutricionista que ajuste el plan.'}else if((goal=='lose'||goal=='recomp')&&bmi<20.5){goal='keep';why='Con tu peso y talla actuales no conviene un déficit, así que el plan es de mantenimiento.'}
 const noDef=age<18||!!p.med||bmi<20.5;
 const rep=bmr*[0,1.28,1.38,1.52][p.job],tdee=rep+bmr*(.035*p.days+.045*p.sport),f={lose:.8,recomp:.87,gain:1.08,keep:1}[goal],base25=25*m*m,ref=kg>base25?base25+.4*(kg-base25):kg;
@@ -8,12 +12,13 @@ let k=tdee*f+(goal=='keep'&&p.goal!='keep'?0:adj);k=Math.max(k,bmr*1.05,p.sex=='
 const pool=g=>Object.keys(E).filter(k=>k.startsWith(g)&&!E[k][5]?.del&&!S.p.pain.some(x=>E[k][3].includes(x)));
 /* Semana suave: después de 5 semanas seguidas entrenando casi completo, la sexta lleva menos series. */
 function semanasSeguidas(){let n=0,w=addD(monday(),-7);const ds=new Set(S.log.map(l=>l.d+'|'+l.k)),c={};for(const x of ds){const m=monday(x.split('|')[0]);c[m]=(c[m]||0)+1}while((c[w]||0)>=Math.max(2,S.p.days-1)){n++;w=addD(w,-7)}return n}
-const semanaSuave=()=>{const n=semanasSeguidas();return n>0&&n%6==5};
+const semanaSuave=()=>una('ss',semanaS),semanaS=()=>{const n=semanasSeguidas();return n>0&&n%6==5};
 // Tiempo aproximado: 5 min de calentar, 35 s por serie, descansos y 1 min para cambiar de máquina.
 const minEj=x=>(x.sets*(x.sec?40:35)+(x.sets-1)*x.rest)/60+1,minDia=xs=>Math.round(5+xs.reduce((a,x)=>a+minEj(x),0));
 const CARDIO=10; // minutos que se dejan libres para el cardio que pones tú
 /* Arma la semana según objetivo, días, tiempo, experiencia, deporte y molestias. */
-function plan(){const p=S.p,o=OBJ[p.goal],G=p.goal,nuevo=p.lvl==0,cuida=nuevo||p.age<18||p.med,suave=semanaSuave();
+const plan=()=>una('pl',armaPlan);
+function armaPlan(){const p=S.p,o=OBJ[p.goal],G=p.goal,nuevo=p.lvl==0,cuida=nuevo||p.age<18||p.med,suave=semanaSuave();
 return SEMANA[p.days].map(k=>{const[n,sl]=T[k],pier=DEPIERNA.includes(k),used=new Set;
 const mk=(key,g,t,id,pr,nn)=>{const sec=SEG.includes(id);let sets=o.s[t]??o.s.a,[a,b]=t=='t'?[10,15]:o.r[t],rest=t=='t'?60:o.d[t=='c'?0:t=='m'?1:2];
 if(nuevo)sets=Math.max(2,sets-1);

@@ -30,7 +30,8 @@ const mejor=s=>s.reduce((a,q)=>!a||q[0]>a[0]||q[0]==a[0]&&q[1]>a[1]?q:a,null);
 const sumaRec=(r,id,s,d)=>{const v=s.filter(q=>q[1]>0);if(!v.length)return null;const o=r[id],kg=!SEG.includes(id)&&v.some(q=>q[0]>0),m=kg?mejor(v):v.reduce((a,q)=>q[1]>a[1]?q:a),f=kg?v.reduce((a,q)=>e1([q])>e1([a])?q:a):m;let t='',q=m;
 if(o){if(kg&&m[0]>(o.m[0]||0))t='peso';else if(kg&&e1([f])>e1([o.f])*1.001){t='fuerza';q=f}else if(!kg&&!o.kg&&m[1]>o.m[1])t='reps'}
 const n=r[id]={kg:kg||!!o?.kg,m:o&&(kg?mejor([o.m,m]):o.kg||o.m[1]>=m[1]?o.m:m)||m,f:o?(kg&&e1([f])>e1([o.f])?f:!kg&&!o.kg?(o.m[1]>=m[1]?o.m:m):o.f):f,d:!o||t?d:o.d,n:(o?.n||0)+1};return t?{id,t,q,a:o.m}:null};
-function records(){const r={},hoy=[],todos=[];for(const l of S.log)for(const[id,s]of l.x){const z=sumaRec(r,id,s,l.d);if(z){todos.push({...z,d:l.d});if(l.d==day0())hoy.push(z)}}return{r,hoy,todos}}
+const records=()=>una('re',buscaRec);
+function buscaRec(){const r={},hoy=[],todos=[];for(const l of S.log)for(const[id,s]of l.x){const z=sumaRec(r,id,s,l.d);if(z){todos.push({...z,d:l.d});if(l.d==day0())hoy.push(z)}}return{r,hoy,todos}}
 const txRec=(id,q)=>SEG.includes(id)?`${q[1]} s`:q[0]>0?`${n1(q[0])} kg x ${q[1]}`:`${q[1]} repeticiones`;
 /* Récord en vivo: compara lo que llevas marcado con todo lo anterior. */
 const recVivo=(id,s)=>{const v=s.filter(q=>q[2]).map(q=>[pt(q[0]),pt(q[1])]);if(!v.length)return null;const{r}=records();return r[id]?sumaRec({[id]:r[id]},id,v,day0()):null};

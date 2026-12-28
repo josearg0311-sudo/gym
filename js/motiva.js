@@ -9,7 +9,8 @@ const nCom=d=>{const e=S.eat[d]||{},s=new Set;for(const[k,x]of Object.entries(e)
 const vasosD=d=>Math.max(6,Math.min(10,Math.round(weightNow()/11.5)))+((S.act[d]||[]).length?2:0);
 const nSes=d=>Math.max((S.act[d]||[]).filter(x=>!/^Cardio: /.test(x.n||'')).length,S.log.filter(l=>l.d==d).length);
 /* Resumen de un día. Al borrarse el detalle (60 días) queda guardado en S.hist para no perder puntos ni racha. */
-function sello(d){if(S.hist[d]&&!S.eat[d])return S.hist[d];const c=comido(d),t=meta(d),n=nCom(d),r=c.k/t.k;return{c:n>=totC()?1:0,p:c.P>=t.P*.9?1:0,j:n>=totC()&&r>=.86&&r<=1.12?1:0,v:Object.values(S.eat[d]||{}).filter(esVerde).length}}
+const sello=d=>una('s'+d,()=>selloDe(d));
+function selloDe(d){if(S.hist[d]&&!S.eat[d])return S.hist[d];const c=comido(d),t=meta(d),n=nCom(d),r=c.k/t.k;return{c:n>=totC()?1:0,p:c.P>=t.P*.9?1:0,j:n>=totC()&&r>=.86&&r<=1.12?1:0,v:Object.values(S.eat[d]||{}).filter(esVerde).length}}
 const cumple=d=>!!sello(d).c;
 function claves(d=day0()){const t=meta(d),c=comido(d),z=sello(d),r=c.k/t.k,n=nCom(d),tot=totC(),vm=S.p.meals<3?1:2,a=S.agua[d]||0,am=Math.ceil(vasosD(d)*.8),ses=S.log.filter(l=>l.d>=monday(d)&&l.d<=d).length,mov=nSes(d)>0,quedan=7-dow(d),falta=Math.max(0,S.p.days-ses),libre=!mov&&(falta<quedan);
 const l=[{c:'com',t:'Comidas',i:'comidas',ok:!!z.j,w:r>1.12?`${mil(c.k-t.k)} kcal de más`:z.j?'En tu punto':n<tot?`${n} de ${tot}`:`Faltan ${mil(Math.max(0,t.k*.86-c.k))} kcal`,f:Math.min(1,r)},

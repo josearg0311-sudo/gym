@@ -76,7 +76,7 @@ co5:['Abdominales en máquina','Ab_Crunch_Machine','Enrolla el torso, sin jalar 
 co6:['Plancha lateral','Side_Bridge','Cuerpo en línea recta, cadera arriba. Repite en cada lado.','h']};
 // Se miden en segundos, no en kilos
 const SEG=['co1','co6'];
-// Orden de las fotos en fotos1.webp, fotos2.webp... (14 por hoja). Lo nuevo va al final.
+// Ejercicios con foto: ejer/id.webp (inicio y final) y ejer/id-m.webp (miniatura). Lo nuevo también va en sw.js.
 const FOTO=['pe1','pe2','pe3','pi1','pi2','pi3','fl1','fl2','re1','re2','re3','ja1','ja2','ja3','ho1','ho2','la1','la2','po1','po2','tr1','tr2','tr3','bi1','bi2','bi3','cu1','cu2','cu3','ex1','ca1','ca2','fe1','fe2','pa1','pa2','pa3','za1','co1','co2','co3','co4','pe4','pe5','fl3','re4','re5','ja4','ja5','ja6','ho3','ho4','la3','po3','tr4','tr5','bi4','bi5','cu4','cu5','cu6','ex2','ca3','ca4','ca5','fe3','pa4','za2','gl1','gl2','ad1','co5','co6','cinta','elip','bici','remo','escal','trot','kbr','kbp','kbh','kbs','recu'];
 
 /* ---------- Cardio al final del gym: lo pones tú ---------- */
