@@ -2,8 +2,9 @@
    IMPORTANTE: al cambiar cualquier archivo de la app, sube este número.
    Así los teléfonos se enteran de que hay versión nueva.
    Aquí solo se guardan archivos de la app: los datos de cada uno viven en localStorage. */
-const VERSION = 13;
+const VERSION = 14;
 const CACHE = 'plan-gym-app-' + VERSION;
+// Lo necesario para abrir. Las fotos bajan después, de a pocas.
 const ARCHIVOS = [
   './', 'manifest.webmanifest', 'estilos.css',
   'js/ejercicios.js', 'js/comidas.js', 'js/platos.js', 'js/catalogo.js', 'js/calculos.js', 'js/guardado.js',
@@ -12,12 +13,36 @@ const ARCHIVOS = [
   'fuentes/barlow-400.woff2', 'fuentes/barlow-500.woff2', 'fuentes/barlow-600.woff2', 'fuentes/barlow-condensed-700.woff2', 'fuentes/barlow-condensed-800i.woff2',
   'mascota/fuerza.webp', 'mascota/festeja.webp',
   'iconos/icono.svg', 'iconos/icono-180.png', 'iconos/icono-192.png', 'iconos/icono-512.png', 'iconos/icono-adaptable-512.png'
-].concat(`arrozatun arrozconpollo arrozhuevos arrozpollohuevo atunhuevo2 atunpalta2 avmanz avplat batido batidohuevo bistec2 bistecarroz bistecpapa brasa calentado camotehuevo camotehuevos camotequeso cancha causa chaufa choclo choclohuevos ensaladapollo estofado frejolatun frejolbistec gelatina guiso huevofrito2 huevopalta2 huevorev huevosmanz lentejashuevos lentejaspollo lomo manzcanela manzhuevo manzqueso manzyog naguadito najigallina nalbondigas nanticucho narrozmariscos navfresas nbatfresa nbatmango nbrochetas nbrocolicarne ncaldo ncamarones ncamotepollo ncarapulcra ncausitas ncerdohorno ncerdoverd nchaufaquinua nchocloatun ncremazapallo nensgarb nenslentejas nensquinua nescabeche nfresayog nfrutaqueso ngarbpollo ngarbtost nhabas nhamburguesa nheladoplat nhigado nhuevochamp nhuevorelleno nhuevostomate nlocro nmandmani nmangoyog nomelette npachamanca npallares npancaprese npancerdo npanpaltatom npanpavita npanqueques npavita nperahuevo npeschorno npescvapor npimientos npinaqueso npizzapan nplatasado npollochamp npollolimon nquinotto nquinualeche nrollpavita nsalpicon nsandiaqueso nsangrecita nsecopollo nsolterito nsopapollo nsudado ntacoslechuga ntallsaltado ntallverde ntortatun ntortespinaca nuvasqueso nyogmango nyucahuevos nzapallitos pan1atun pan1huevo pan1palta pan1pollo pan1queso panplat panpolloyog papaatun papahuevoqueso papahuevos papaspollo paphuevos papplatyog papyog pescadoarroz pescadocamote plathuevo platleche platyog polloarroz pollocamote pollohorno pollopalta2 pollopapa pollosaltado pollotom2 queso2 tallarinatun tallarinpollo tortillapan tortillapollo tortleche tortpapa yogavplat yogpapav`.split(' ').map(f => 'platos/' + f + '.webp'), `pe1 pe2 pe3 pi1 pi2 pi3 fl1 fl2 re1 re2 re3 ja1 ja2 ja3 ho1 ho2 la1 la2 po1 po2 tr1 tr2 tr3 bi1 bi2 bi3 cu1 cu2 cu3 ex1 ca1 ca2 fe1 fe2 pa1 pa2 pa3 za1 co1 co2 co3 co4 pe4 pe5 fl3 re4 re5 ja4 ja5 ja6 ho3 ho4 la3 po3 tr4 tr5 bi4 bi5 cu4 cu5 cu6 ex2 ca3 ca4 ca5 fe3 pa4 za2 gl1 gl2 ad1 co5 co6 cinta elip bici remo escal trot kbr kbp kbh kbs recu`.split(' ').flatMap(f => ['ejer/' + f + '.webp', 'ejer/' + f + '-m.webp']));
+];
+// Si cambias una foto, ponle otro nombre: las que ya están en el teléfono no se vuelven a bajar.
+const FOTOS = [].concat(`arrozatun arrozconpollo arrozhuevos arrozpollohuevo atunhuevo2 atunpalta2 avmanz avplat batido batidohuevo bistec2 bistecarroz bistecpapa brasa calentado camotehuevo camotehuevos camotequeso cancha causa chaufa choclo choclohuevos ensaladapollo estofado frejolatun frejolbistec gelatina guiso huevofrito2 huevopalta2 huevorev huevosmanz lentejashuevos lentejaspollo lomo manzcanela manzhuevo manzqueso manzyog naguadito najigallina nalbondigas nanticucho narrozmariscos navfresas nbatfresa nbatmango nbrochetas nbrocolicarne ncaldo ncamarones ncamotepollo ncarapulcra ncausitas ncerdohorno ncerdoverd nchaufaquinua nchocloatun ncremazapallo nensgarb nenslentejas nensquinua nescabeche nfresayog nfrutaqueso ngarbpollo ngarbtost nhabas nhamburguesa nheladoplat nhigado nhuevochamp nhuevorelleno nhuevostomate nlocro nmandmani nmangoyog nomelette npachamanca npallares npancaprese npancerdo npanpaltatom npanpavita npanqueques npavita nperahuevo npeschorno npescvapor npimientos npinaqueso npizzapan nplatasado npollochamp npollolimon nquinotto nquinualeche nrollpavita nsalpicon nsandiaqueso nsangrecita nsecopollo nsolterito nsopapollo nsudado ntacoslechuga ntallsaltado ntallverde ntortatun ntortespinaca nuvasqueso nyogmango nyucahuevos nzapallitos pan1atun pan1huevo pan1palta pan1pollo pan1queso panplat panpolloyog papaatun papahuevoqueso papahuevos papaspollo paphuevos papplatyog papyog pescadoarroz pescadocamote plathuevo platleche platyog polloarroz pollocamote pollohorno pollopalta2 pollopapa pollosaltado pollotom2 queso2 tallarinatun tallarinpollo tortillapan tortillapollo tortleche tortpapa yogavplat yogpapav`.split(' ').map(f => 'platos/' + f + '.webp'), `pe1 pe2 pe3 pi1 pi2 pi3 fl1 fl2 re1 re2 re3 ja1 ja2 ja3 ho1 ho2 la1 la2 po1 po2 tr1 tr2 tr3 bi1 bi2 bi3 cu1 cu2 cu3 ex1 ca1 ca2 fe1 fe2 pa1 pa2 pa3 za1 co1 co2 co3 co4 pe4 pe5 fl3 re4 re5 ja4 ja5 ja6 ho3 ho4 la3 po3 tr4 tr5 bi4 bi5 cu4 cu5 cu6 ex2 ca3 ca4 ca5 fe3 pa4 za2 gl1 gl2 ad1 co5 co6 cinta elip bici remo escal trot kbr kbp kbh kbs recu`.split(' ').flatMap(f => ['ejer/' + f + '.webp', 'ejer/' + f + '-m.webp']));
 
 self.addEventListener('install', e => {
   // 'reload' evita que se cuele un archivo viejo de la memoria del navegador.
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS.map(a => new Request(a, {cache: 'reload'})))));
+  e.waitUntil(caches.open(CACHE).then(async c => {
+    await c.addAll(ARCHIVOS.map(a => new Request(a, {cache: 'reload'})));
+    // Pasa las fotos de la versión anterior, sin gastar datos.
+    for (const k of (await caches.keys()).filter(k => k.startsWith('plan-gym-app-') && k != CACHE)) {
+      const v = await caches.open(k);
+      await Promise.all(FOTOS.map(async f => { const r = await v.match(f); if (r) await c.put(f, r); }));
+    }
+  }));
 });
+
+// Baja las fotos que faltan, de 4 en 4. Si se corta, sigue la próxima vez que se abra la app.
+let bajando = null;
+async function fotos() {
+  const c = await caches.open(CACHE), hay = new Set((await c.keys()).map(r => r.url));
+  const faltan = FOTOS.filter(f => !hay.has(new URL(f, self.registration.scope).href));
+  let mal = 0;
+  await Promise.all([0, 1, 2, 3].map(async () => {
+    while (faltan.length && mal < 4) {
+      const f = faltan.shift();
+      try { const r = await fetch(f, {priority: 'low'}); if (!r.ok) throw 0; await c.put(f, r); } catch { mal++; }
+    }
+  }));
+  return !mal;
+}
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
@@ -26,7 +51,10 @@ self.addEventListener('activate', e => {
 });
 
 // La versión nueva espera hasta que la persona toque "Actualizar".
-self.addEventListener('message', e => { if (e.data == 'actualizar') self.skipWaiting(); });
+self.addEventListener('message', e => {
+  if (e.data == 'actualizar') self.skipWaiting();
+  if (e.data == 'fotos') e.waitUntil((bajando ||= fotos().finally(() => { bajando = null; })).then(ok => { if (ok) e.source?.postMessage('completa'); }).catch(() => {}));
+});
 
 self.addEventListener('fetch', e => {
   const r = e.request;

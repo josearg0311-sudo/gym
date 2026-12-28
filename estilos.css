@@ -139,3 +139,4 @@ body{--luz:#d91f3cb8;--acc:var(--red)}body[data-tab=comidas],body[data-tab=anota
 img.mf{object-fit:cover;height:auto}
 .sub1{display:flex;align-items:center;gap:6px;font-weight:600}.sub1 .ico{color:var(--ok)}.mta{display:block;margin-top:4px}.sen{margin:12px 0 0}.ch.sen button{padding:8px 12px}
 .pwx{padding:6px 0 12px}.pwx+.pwx{border-top:1px solid var(--line)}.pwx details{border:0;padding:0}.pw .f{margin:6px 0}.tr i.gan{background:var(--sun)}
+.carga{padding:24px 0;text-align:center;font-weight:600}

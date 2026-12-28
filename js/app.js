@@ -73,7 +73,9 @@ if(M){dice('');sincro()}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedir=e;avisar()});
 addEventListener('appinstalled',()=>{pedir=null;avisar()});
 if('serviceWorker'in navigator){const sw=navigator.serviceWorker,aviso=()=>{$('#nueva').hidden=false};
-sw.ready.then(()=>{sinNet=true;avisar()});
+sw.addEventListener('message',e=>{if(e.data=='completa'){sinNet=true;avisar()}});
+// Las fotos se guardan unos segundos después, para no quitarle internet a lo que estás viendo.
+sw.ready.then(g=>setTimeout(()=>g.active?.postMessage('fotos'),4000));
 sw.addEventListener('controllerchange',()=>{if(cambiando)location.reload()});
 // Primero abre la app; guardar todo para usarla sin internet va después.
 (document.readyState=='complete'?Promise.resolve():new Promise(r=>addEventListener('load',r))).then(()=>sw.register('sw.js',{updateViaCache:'none'})).then(g=>{if(g.waiting&&sw.controller)aviso();
