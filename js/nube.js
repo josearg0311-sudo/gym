@@ -7,7 +7,7 @@ let M=leeL(KC),est='',ocC=false,Rn=null,VIS=[],nubeT=0,corre=null,otraV=false,te
 if(!isObj(M)||!UID.test(M.uid))M=null;
 const orde=v=>Array.isArray(v)?v.map(orde):isObj(v)?Object.fromEntries(Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>[k,orde(v[k])])):v,tx=v=>v===undefined?'':JSON.stringify(orde(v)),ig=(a,b)=>tx(a)===tx(b),limT=o=>({...o,t:0}),copia=o=>JSON.parse(JSON.stringify(o));
 /* Junta lo de dos equipos. b = lo último que tenían igual: lo que cambió uno solo, vale; lo que se anotó en cualquiera, se queda. */
-const ENTERO=/^(cur|card|kb\.cur|(last|me|mf|fut|hist|cfg\.rec)\..+|eat\.[^.]+\..+)$/;
+const ENTERO=/^(cur|card|gyms|mr|dg|kb\.cur|(last|me|mf|fut|hist|dia|nt|cfg\.rec)\..+|eat\.[^.]+\..+)$/;
 function mezcla(b,m,t,r,hayB){if(ig(m,b))return t;if(ig(t,b)||ig(m,t)||ENTERO.test(r))return m;
 if(/^agua\./.test(r))return hayB?Math.max(0,(m||0)+(t||0)-(b||0)):Math.max(m||0,t||0);
 if(Array.isArray(m)&&Array.isArray(t)){const c=x=>new Set((x||[]).map(tx)),B=c(b),Mi=c(m),T=c(t);return[...t.filter(x=>!B.has(tx(x))||Mi.has(tx(x))),...m.filter(x=>!T.has(tx(x))&&!B.has(tx(x)))]}

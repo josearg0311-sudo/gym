@@ -9,36 +9,41 @@ let goal=p.goal,why='';if(age<18){goal='keep';why='Tienes menos de 18: la app no
 const noDef=age<18||!!p.med||bmi<20.5;
 const rep=bmr*[0,1.28,1.38,1.52][p.job],tdee=rep+bmr*(.035*p.days+.045*p.sport),f={lose:.8,recomp:.87,gain:1.08,keep:1}[goal],base25=25*m*m,ref=kg>base25?base25+.4*(kg-base25):kg;
 let k=tdee*f+(goal=='keep'&&p.goal!='keep'?0:adj);k=Math.max(k,bmr*1.05,p.sex=='m'?1500:1200,noDef?tdee:0);k=Math.round(k/10)*10;const P=Math.round(ref*(goal=='keep'?1.6:1.9)),G=Math.round(Math.max(ref*.8,k*.22/9)),C=Math.max(0,Math.round((k-P*4-G*9)/4));return{k,P,G,C,goal,why,noDef,rep,ej:tdee-rep,tdee:Math.round(tdee/10)*10,min:Math.max(bmr*1.05,p.sex=='m'?1500:1200,noDef?tdee:0)}}
-const pool=g=>Object.keys(E).filter(k=>k.startsWith(g)&&!E[k][5]?.del&&!S.p.pain.some(x=>E[k][3].includes(x)));
+const pool=g=>Object.keys(E).filter(k=>k.startsWith(g)&&hayEq(k)&&!E[k][5]?.del&&!S.p.pain.some(x=>E[k][3].includes(x)));
 /* Semana suave: después de 5 semanas seguidas entrenando casi completo, la sexta lleva menos series. */
 function semanasSeguidas(){let n=0,w=addD(monday(),-7);const ds=new Set(S.log.map(l=>l.d+'|'+l.k)),c={};for(const x of ds){const m=monday(x.split('|')[0]);c[m]=(c[m]||0)+1}while((c[w]||0)>=Math.max(2,S.p.days-1)){n++;w=addD(w,-7)}return n}
 const semanaSuave=()=>una('ss',semanaS),semanaS=()=>{const n=semanasSeguidas();return n>0&&n%6==5};
 // Tiempo aproximado: 5 min de calentar, 35 s por serie, descansos y 1 min para cambiar de máquina.
 /* Forma de entrenar: series y repeticiones fijas, o '' para que las decida el objetivo. */
-const SERS={'':'Según mi objetivo',3:'3',4:'4',5:'5'},REPS={'':'Según mi objetivo','8-12':'8 a 12','12-15':'12 a 15'};
+const SERS={'':'Según mi objetivo',3:'3',4:'4',5:'5'},REPS={'':'Según mi objetivo','8-12':'8 a 12','12-15':'12 a 15',mix:'Fuerza al inicio, 12 a 15 después'};
 const serC=()=>S.cfg.ser??(S.p.med||S.p.age<18?'':'4'),repC=()=>S.cfg.rep??(S.p.med||S.p.age<18?'':'12-15');
 const minEj=x=>(x.sets*(x.sec?40:x.fijo?45:35)+(x.sets-1)*x.rest)/60+1,minDia=xs=>Math.round(5+xs.reduce((a,x)=>a+minEj(x),0));
-const CARDIO=10; // minutos que se dejan libres para el cardio que pones tú
 /* Arma la semana según objetivo, días, tiempo, experiencia, deporte y molestias. */
 const plan=()=>una('pl',armaPlan);
-function armaPlan(){const p=S.p,o=OBJ[p.goal],G=p.goal,nuevo=p.lvl==0,cuida=nuevo||p.age<18||p.med,suave=semanaSuave(),fs=+serC()||0,fr=repC()?repC().split('-').map(Number):null;
-return SEMANA[p.days].map(k=>{const[n,sl]=T[k],pier=DEPIERNA.includes(k),used=new Set;
+function armaPlan(){const p=S.p,o=OBJ[p.goal],G=p.goal,nuevo=p.lvl==0,cuida=nuevo||p.age<18||p.med,suave=semanaSuave(),fs=+serC()||0,mix=repC()=='mix',fr=repC()?(mix?[12,15]:repC().split('-').map(Number)):null,foc=musC(),DS=DESG[goalE()];let nf=0;const MK={};
+return brazos(SEMANA[p.days].map(k=>{const[n,sl]=T[k],pier=DEPIERNA.includes(k),used=new Set;
 const mk=(key,g,t,id,pr,nn)=>{const sec=SEG.includes(id);let sets=o.s[t]??o.s.a,[a,b]=t=='t'?[10,15]:o.r[t],rest=t=='t'?60:o.d[t=='c'?0:t=='m'?1:2];
 if(nuevo)sets=Math.max(2,sets-1);
 // Recién empiezas, eres menor o tienes una condición: nada de pesos máximos.
 if(cuida&&(t=='c'||t=='m')){a=8;b=12;rest=Math.min(rest,120)}
 if(pier&&p.sport>=2&&t!='t')sets=Math.max(2,sets-1);
-if(fr){[a,b]=fr;rest=Math.min(rest,t=='c'?(b>12?90:120):t=='m'?(b>12?75:90):60)}if(fs)sets=fs;
-if(sec){a=20;b=45}if(p.mins==45)rest=Math.min(rest,t=='c'?120:75);return{key,id,g,t,pr,sets,a,b,sec,rest,n:nn,...(fr?{fijo:1}:{})}};
-let xs=sl.map((s,si)=>{if(s.ob&&!s.ob.split(' ').includes(G))return null;const op=pool(s.g);if(!op.length)return null;const key=k+si;let id=S.alt[key];if(!op.includes(id))id=op.includes(s.g+s.i)?s.g+s.i:op.find(z=>!used.has(z))||op[0];if(used.has(id))id=op.find(z=>!used.has(z))||null;if(!id)return null;used.add(id);return mk(key,s.g,s.t,id,s.p,op.length)}).filter(Boolean);
-for(const g of['re','po','bi','fe','cu','ja','tr','gl','ca']){if(xs.length>=5)break;if(xs.some(x=>x.g==g))continue;const op=pool(g).filter(z=>!used.has(z));if(!op.length)continue;const key=k+'+'+g,id=op.includes(S.alt[key])?S.alt[key]:op[0];used.add(id);xs.push(mk(key,g,'a',id,3,op.length))}
+const fijo=fr&&!(mix&&t=='c');if(fijo){[a,b]=fr;rest=DS[b>12?0:1][t=='c'?0:t=='m'?1:2];if(cuida&&t!='c')rest=Math.max(rest,60)}if(fs)sets=fs;
+if(sec){a=20;b=45}if(p.mins==45)rest=Math.min(rest,t=='c'?120:75);return{key,id,g,t,pr,sets,a,b,sec,rest,n:nn,...(fijo?{fijo:1}:{})}};
+MK[k]=mk;let xs=sl.map((s,si)=>{if(s.ob&&!s.ob.split(' ').includes(G))return null;const sin=g=>pool(g).filter(z=>!used.has(z)),gr=gymI()&&!sin(s.g).length?(PARE[s.g]||[]).find(g=>sin(g).length)||s.g:s.g,op=pool(gr);if(!op.length)return null;const key=k+si;let id=S.alt[altK(key)];if(!op.includes(id))id=op.includes(gr+s.i)?gr+s.i:op.find(z=>!used.has(z))||op[0];if(used.has(id))id=op.find(z=>!used.has(z))||null;if(!id)return null;used.add(id);return mk(key,gr,s.t,id,s.p,op.length)}).filter(Boolean);
+for(const g of gymI()?pier?['cu','za','ca','gl','fe','pa','pe','re','co']:['pe','re','ja','ho','la','po','bi','tr','gl','ca','cu','co']:['re','po','bi','fe','cu','ja','tr','gl','ca']){if(xs.length>=5)break;if(xs.some(x=>x.g==g))continue;const op=pool(g).filter(z=>!used.has(z));if(!op.length)continue;const key=k+'+'+g,id=op.includes(S.alt[altK(key)])?S.alt[altK(key)]:op[0];used.add(id);xs.push(mk(key,g,'a',id,3,op.length))}
+// Músculo prioritario: pasa adelante y suma un ejercicio distinto, máximo 2 días.
+if(foc.length){for(const x of xs)if(foc.includes(x.g))x.pr=1;if(nf<2&&xs.some(x=>foc.includes(x.g))){const ya=xs.filter(x=>foc.includes(x.g)).map(x=>x.g),g=[...foc].sort((a,b)=>ya.includes(a)-ya.includes(b)).find(g=>pool(g).some(z=>!used.has(z)));if(g){const op=pool(g),key=k+'*'+g,id=op.includes(S.alt[altK(key)])&&!used.has(S.alt[altK(key)])?S.alt[altK(key)]:op.find(z=>!used.has(z));used.add(id);nf++;const u=xs.map(x=>foc.includes(x.g)).lastIndexOf(true);xs.splice(u+1,0,mk(key,g,'a',id,1,op.length))}}}
 // Ajusta al tiempo: primero quita series de lo aislado, luego ejercicios menos importantes.
-const lim=p.mins-CARDIO,todas=xs.reduce((a,x)=>a+x.sets,0),baja=(f,m)=>{for(let i=xs.length;i--&&minDia(xs)>lim;)if(f(xs[i])&&xs[i].sets>m)xs[i].sets--};
+const lim=p.mins-carMin(),todas=xs.reduce((a,x)=>a+x.sets,0),baja=(f,m)=>{for(let i=xs.length;i--&&minDia(xs)>lim;)if(f(xs[i])&&xs[i].sets>m)xs[i].sets--};
 const mn=fs?4:5,saca=m=>{while(minDia(xs)>lim&&xs.length>mn){const q=xs.reduce((a,x)=>x.pr>=m&&(!a||x.pr>=a.pr)?x:a,null);if(!q)break;xs=xs.filter(x=>x!=q)}};
 // Con series fijas no se quitan series: se dejan los ejercicios más importantes.
 if(fs){saca(5);saca(4);saca(3);saca(2);if(minDia(xs)>lim)for(const x of xs)x.rest=Math.min(x.rest,60)}else{baja(x=>x.pr>=4,2);baja(x=>x.t=='c',3);saca(5);baja(x=>x.t!='c'&&x.t!='m',2);saca(4);baja(x=>x.t=='m',2);saca(3);baja(x=>x.t=='c',2)}
 const faltan=todas-xs.reduce((a,x)=>a+x.sets,0);if(suave)for(const x of xs)x.sets=Math.max(1,Math.ceil(x.sets*.6));
-return{k,n,xs,min:minDia(xs),faltan,suave,pier}})}
+return{k,n,xs,min:minDia(xs),faltan,suave,pier}}),MK,foc)}
+/* Reparte mejor: si a un brazo le tocan pocas series y a otro músculo de torso le sobran, cambia un ejercicio secundario por uno de brazo. */
+function brazos(pl,MK,foc){if(pl.length<3)return pl;for(const[g,m]of[['tr','Tríceps'],['bi','Bíceps']]){const v=volumen(pl),op=pool(g);if(!op.length||v[m]>=9)continue;let c=null;for(const d of pl)if(!d.pier&&!d.xs.some(x=>x.g==g))for(const x of d.xs){const M=Object.keys(MU[x.g])[0];
+if(x.t=='c'||foc.includes(x.g)||!['Hombros','Espalda','Pecho'].includes(M)||v[M]-x.sets<9||d.xs.some(z=>z.g=='bi'||z.g=='tr')||x.g=='pi'||x.g=='po')continue;const p=v[M]*10+(x.t=='m'?0:3);if(!c||p>c.p)c={d,x,p}}
+if(c){const key=c.d.k+'~'+g,id=op.includes(S.alt[altK(key)])?S.alt[altK(key)]:op[0],n=MK[c.d.k](key,g,'a',id,3,op.length);n.sets=Math.min(n.sets,c.x.sets);c.d.xs=c.d.xs.filter(x=>x!=c.x).concat(n);c.d.min=minDia(c.d.xs)}}return pl}
 /* Series por músculo a la semana: directas valen 1 y las que ayudan, media. */
 function volumen(pl=plan()){const v={};for(const d of pl)for(const x of d.xs)for(const[m,f]of Object.entries(MU[x.g]))v[m]=(v[m]||0)+x.sets*f;return v}
 /* Qué toca hoy con ese ejercicio según tus últimas veces. */
@@ -51,7 +56,7 @@ const mx=Math.max(...l.s.map(s=>s[0])),bien=l.s.filter(s=>s[1]>=x.a).map(s=>s[0]
 const dias=isDate(l.d)?Math.round((toD(day0())-toD(l.d))/864e5):0;
 if(dias>21&&kg>1)return{m:`Vuelves después de ${dias} días. Hoy baja a ${masBajo(x,kg)} kg y retoma con calma.`,kg:masBajo(x,kg),baja:1};
 if(semanaSuave())return{m:'Semana suave: mismo peso, menos series. Llegas fresco a la próxima.',kg:mx};
-if(todas(x.b)){if(x.sec)return{m:'Aguanta un poco más hoy.'};if(!mx)return{m:'<b>Hoy ponle peso.</b>'};
+if(todas(x.b)){if(x.sec)return{m:'Aguanta un poco más hoy.'};if(!mx)return{m:EQ[x.id]===''||x.id=='ja8'?'<b>Hoy hazlo más lento:</b> baja en 3 segundos, o suma 2 repeticiones.':'<b>Hoy ponle peso.</b>'};
 if(l.f==2)return{m:`Llegaste a todas, pero te pesó. Repite ${n1(mx)} kg una vez más y después subimos.`,kg:mx,igual:1};
 return{m:`<b>Hoy sube a ${n1(mx+salto(x,mx))} kg</b> o la placa que sigue, y vuelve a ${x.a} repeticiones.`,kg:n1(mx+salto(x,mx)),sube:1}}
 if(l.f===0&&!cuida&&!x.sec&&mx&&todas(Math.ceil((x.a+x.b)/2)))return{m:`Te salió fácil. <b>Hoy sube a ${n1(mx+salto(x,mx))} kg</b> o la placa que sigue, desde ${x.a} repeticiones.`,kg:n1(mx+salto(x,mx)),sube:1};
@@ -79,7 +84,7 @@ const it=d.x.map(([f,g,r])=>[f,rnd(f,g*(r=='p'?q:r=='c'?c:z))]),s=[0,0,0,0],put=
 const PROT=Object.keys({pollo:1,pavo:1,res:1,cerdo:1,higado:1,sangrecita:1,marisco:1,camaron:1,pescado:1,blanco:1,atun:1,huevo:1,queso:1,yogur:1,lenteja:1,frejol:1,garbanzo:1,pallar:1});
 const prota=d=>d.x.find(q=>PROT.includes(q[0]))?.[0]||'';
 function opciones(ty,k,P,w,mi){const ok=x=>x.filter(d=>d.t==ty&&okDish(d)),rota=(l,s)=>{const a=l.length?(w*s+mi*7)%l.length:0;return l.slice(a).concat(l.slice(0,a)).map(d=>({d,q:portion(d,k,P)}))},cerca=x=>Math.abs(x.q.k-k)<=k*.16;
-const nue=rota(ok(D.filter(d=>d.f||typeof d.i=='string')),5),b=nue.filter(cerca);let use=b.filter(x=>x.q.P>=P*.8).concat(b.filter(x=>x.q.P<P*.8));
+const nue=rota(ok(D.filter(d=>d.f||typeof d.i=='string')),5),b=nue.filter(cerca);let use=porObj(b.filter(x=>x.q.P>=P*.8)).concat(b.filter(x=>x.q.P<P*.8));
 if(use.length<5)use=use.concat(rota(ok(D.filter(d=>!d.f&&typeof d.i!='string')),2).filter(cerca));if(use.length<5)use=use.concat(rota(ok(DR),1).filter(cerca));
 if(!use.length)use=rota(ok(D.concat(DR)),1).sort((a,b)=>Math.abs(a.q.k-k)-Math.abs(b.q.k-k)).slice(0,5);
 // Que las 5 no sean todas de lo mismo: máximo 2 con la misma proteína por tanda.
