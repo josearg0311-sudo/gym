@@ -36,7 +36,7 @@ const sets=a=>Array.isArray(a)?a.filter(s=>Array.isArray(s)&&isN(s[0],0,2000)&&i
 const d=Object.assign(blank().d,obj(o.d));for(const[k,m]of[['al',AL],['pain',PAIN],['no',FF]])d[k]=only(d[k],m);
 const w=o.w.filter(x=>Array.isArray(x)&&isDate(x[0])&&isN(x[1],35,250)).map(x=>[x[0],x[1]]).sort((a,b)=>a[0]<b[0]?-1:1);
 const log=o.log.filter(l=>isObj(l)&&isDate(l.d)&&Array.isArray(l.x)).map(l=>({...l,x:l.x.filter(Array.isArray).map(([id,s])=>[String(id),sets(s)]).filter(q=>q[1].length)}));
-const last={};for(const[k,l]of Object.entries(obj(o.last))){const s=sets(l?.s);if(s.length)last[k]={...l,s}}
+const last={};for(const[k,l]of Object.entries(obj(o.last))){const s=sets(l?.s);if(s.length){last[k]={d:isDate(l.d)?l.d:'',s};if([0,1,2].includes(l.f))last[k].f=l.f}}
 const eat={};for(const[k,e]of Object.entries(obj(o.eat)))if(isDate(k)){eat[k]={};for(const[m,x]of Object.entries(obj(e)))if(isObj(x)&&/^(\d|x\d+)$/.test(m)&&isN(x.k,0,5000)&&isN(x.P,0,400)){const z=eat[k][m]={...x,n:String(x.n||'').slice(0,80)};for(const c of['C','G'])if(c in z&&!isN(z[c],0,900))delete z[c];if('m'in z&&!(Number.isInteger(z.m)&&z.m>=0&&z.m<6))delete z.m}}
 const act={};for(const[k,l]of Object.entries(obj(o.act)))if(isDate(k)&&Array.isArray(l)){const v=l.filter(x=>isObj(x)&&Object.hasOwn(ACT,x.a)&&isN(x.m,1,600)&&[0,1,2].includes(x.i)&&isN(x.k,0,6000)).map(x=>({a:x.a,m:x.m,i:x.i,k:x.k,...(x.n?{n:limpio(x.n,30)}:{}),...(typeof x.s=='string'?{s:limpio(x.s,20)}:{})}));if(v.length)act[k]=v}
 const card=limpiaCar(o.card);

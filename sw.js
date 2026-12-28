@@ -2,7 +2,7 @@
    IMPORTANTE: al cambiar cualquier archivo de la app, sube este número.
    Así los teléfonos se enteran de que hay versión nueva.
    Aquí solo se guardan archivos de la app: los datos de cada uno viven en localStorage. */
-const VERSION = 12;
+const VERSION = 13;
 const CACHE = 'plan-gym-app-' + VERSION;
 const ARCHIVOS = [
   './', 'manifest.webmanifest', 'estilos.css',

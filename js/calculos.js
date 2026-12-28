@@ -14,38 +14,58 @@ const pool=g=>Object.keys(E).filter(k=>k.startsWith(g)&&!E[k][5]?.del&&!S.p.pain
 function semanasSeguidas(){let n=0,w=addD(monday(),-7);const ds=new Set(S.log.map(l=>l.d+'|'+l.k)),c={};for(const x of ds){const m=monday(x.split('|')[0]);c[m]=(c[m]||0)+1}while((c[w]||0)>=Math.max(2,S.p.days-1)){n++;w=addD(w,-7)}return n}
 const semanaSuave=()=>una('ss',semanaS),semanaS=()=>{const n=semanasSeguidas();return n>0&&n%6==5};
 // Tiempo aproximado: 5 min de calentar, 35 s por serie, descansos y 1 min para cambiar de máquina.
-const minEj=x=>(x.sets*(x.sec?40:35)+(x.sets-1)*x.rest)/60+1,minDia=xs=>Math.round(5+xs.reduce((a,x)=>a+minEj(x),0));
+/* Forma de entrenar: series y repeticiones fijas, o '' para que las decida el objetivo. */
+const SERS={'':'Según mi objetivo',3:'3',4:'4',5:'5'},REPS={'':'Según mi objetivo','8-12':'8 a 12','12-15':'12 a 15'};
+const serC=()=>S.cfg.ser??(S.p.med||S.p.age<18?'':'4'),repC=()=>S.cfg.rep??(S.p.med||S.p.age<18?'':'12-15');
+const minEj=x=>(x.sets*(x.sec?40:x.fijo?45:35)+(x.sets-1)*x.rest)/60+1,minDia=xs=>Math.round(5+xs.reduce((a,x)=>a+minEj(x),0));
 const CARDIO=10; // minutos que se dejan libres para el cardio que pones tú
 /* Arma la semana según objetivo, días, tiempo, experiencia, deporte y molestias. */
 const plan=()=>una('pl',armaPlan);
-function armaPlan(){const p=S.p,o=OBJ[p.goal],G=p.goal,nuevo=p.lvl==0,cuida=nuevo||p.age<18||p.med,suave=semanaSuave();
+function armaPlan(){const p=S.p,o=OBJ[p.goal],G=p.goal,nuevo=p.lvl==0,cuida=nuevo||p.age<18||p.med,suave=semanaSuave(),fs=+serC()||0,fr=repC()?repC().split('-').map(Number):null;
 return SEMANA[p.days].map(k=>{const[n,sl]=T[k],pier=DEPIERNA.includes(k),used=new Set;
 const mk=(key,g,t,id,pr,nn)=>{const sec=SEG.includes(id);let sets=o.s[t]??o.s.a,[a,b]=t=='t'?[10,15]:o.r[t],rest=t=='t'?60:o.d[t=='c'?0:t=='m'?1:2];
 if(nuevo)sets=Math.max(2,sets-1);
 // Recién empiezas, eres menor o tienes una condición: nada de pesos máximos.
 if(cuida&&(t=='c'||t=='m')){a=8;b=12;rest=Math.min(rest,120)}
 if(pier&&p.sport>=2&&t!='t')sets=Math.max(2,sets-1);
-if(sec){a=20;b=45}if(p.mins==45)rest=Math.min(rest,t=='c'?120:75);return{key,id,g,t,pr,sets,a,b,sec,rest,n:nn}};
+if(fr){[a,b]=fr;rest=Math.min(rest,t=='c'?(b>12?90:120):t=='m'?(b>12?75:90):60)}if(fs)sets=fs;
+if(sec){a=20;b=45}if(p.mins==45)rest=Math.min(rest,t=='c'?120:75);return{key,id,g,t,pr,sets,a,b,sec,rest,n:nn,...(fr?{fijo:1}:{})}};
 let xs=sl.map((s,si)=>{if(s.ob&&!s.ob.split(' ').includes(G))return null;const op=pool(s.g);if(!op.length)return null;const key=k+si;let id=S.alt[key];if(!op.includes(id))id=op.includes(s.g+s.i)?s.g+s.i:op.find(z=>!used.has(z))||op[0];if(used.has(id))id=op.find(z=>!used.has(z))||null;if(!id)return null;used.add(id);return mk(key,s.g,s.t,id,s.p,op.length)}).filter(Boolean);
 for(const g of['re','po','bi','fe','cu','ja','tr','gl','ca']){if(xs.length>=5)break;if(xs.some(x=>x.g==g))continue;const op=pool(g).filter(z=>!used.has(z));if(!op.length)continue;const key=k+'+'+g,id=op.includes(S.alt[key])?S.alt[key]:op[0];used.add(id);xs.push(mk(key,g,'a',id,3,op.length))}
 // Ajusta al tiempo: primero quita series de lo aislado, luego ejercicios menos importantes.
 const lim=p.mins-CARDIO,todas=xs.reduce((a,x)=>a+x.sets,0),baja=(f,m)=>{for(let i=xs.length;i--&&minDia(xs)>lim;)if(f(xs[i])&&xs[i].sets>m)xs[i].sets--};
-const saca=m=>{while(minDia(xs)>lim&&xs.length>5){const q=xs.reduce((a,x)=>x.pr>=m&&(!a||x.pr>=a.pr)?x:a,null);if(!q)break;xs=xs.filter(x=>x!=q)}};
-baja(x=>x.pr>=4,2);baja(x=>x.t=='c',3);saca(5);baja(x=>x.t!='c'&&x.t!='m',2);saca(4);baja(x=>x.t=='m',2);saca(3);baja(x=>x.t=='c',2);
+const mn=fs?4:5,saca=m=>{while(minDia(xs)>lim&&xs.length>mn){const q=xs.reduce((a,x)=>x.pr>=m&&(!a||x.pr>=a.pr)?x:a,null);if(!q)break;xs=xs.filter(x=>x!=q)}};
+// Con series fijas no se quitan series: se dejan los ejercicios más importantes.
+if(fs){saca(5);saca(4);saca(3);saca(2);if(minDia(xs)>lim)for(const x of xs)x.rest=Math.min(x.rest,60)}else{baja(x=>x.pr>=4,2);baja(x=>x.t=='c',3);saca(5);baja(x=>x.t!='c'&&x.t!='m',2);saca(4);baja(x=>x.t=='m',2);saca(3);baja(x=>x.t=='c',2)}
 const faltan=todas-xs.reduce((a,x)=>a+x.sets,0);if(suave)for(const x of xs)x.sets=Math.max(1,Math.ceil(x.sets*.6));
 return{k,n,xs,min:minDia(xs),faltan,suave,pier}})}
 /* Series por músculo a la semana: directas valen 1 y las que ayudan, media. */
 function volumen(pl=plan()){const v={};for(const d of pl)for(const x of d.xs)for(const[m,f]of Object.entries(MU[x.g]))v[m]=(v[m]||0)+x.sets*f;return v}
 /* Qué toca hoy con ese ejercicio según tus últimas veces. */
 const e1=s=>Math.max(...s.map(q=>q[0]*(1+Math.min(q[1],15)/30)));
+/* Progresión: primero completas las repeticiones, después sube el peso. l.f es cómo se sintió: 0 fácil, 1 bien, 2 muy pesado. */
+const salto=(x,kg)=>['cu','ca','ex','fe','pa','za','gl','ad'].includes(x.g)?kg>=40?5:2.5:kg>=12.5?2.5:1;
+const masBajo=(x,kg)=>{const p=salto(x,kg);return n1(Math.max(1,Math.min(kg-p,Math.round(kg*.9/p)*p)))};
 function consejo(x){const l=S.last[x.id];if(!l)return{m:x.sec?'Primera vez: aguanta con buena postura.':'Primera vez: busca un peso que te deje 2 o 3 repeticiones en reserva.'};
-const salto=['cu','ca','ex','fe','pa','za','gl','ad'].includes(x.g)?5:2.5,kg=Math.max(...l.s.map(s=>s[0]));
-if(semanaSuave())return{m:'Semana suave: mismo peso, menos series. Llegas fresco a la próxima.',kg};
-if(l.s.length>=Math.min(x.sets,3)&&l.s.every(s=>s[1]>=x.b))return x.sec?{m:'Aguanta un poco más hoy.'}:kg?{m:`<b>Hoy sube a ${n1(kg+salto)} kg</b> o la placa que sigue, y vuelve a ${x.a} repeticiones.`,kg:n1(kg+salto),sube:1}:{m:'<b>Hoy ponle peso.</b>'};
+const mx=Math.max(...l.s.map(s=>s[0])),bien=l.s.filter(s=>s[1]>=x.a).map(s=>s[0]),kg=bien.length?Math.max(...bien):mx,cuida=S.p.lvl==0||S.p.age<18||S.p.med,todas=n=>l.s.length>=Math.min(x.sets,3)&&l.s.every(s=>s[1]>=n);
+const dias=isDate(l.d)?Math.round((toD(day0())-toD(l.d))/864e5):0;
+if(dias>21&&kg>1)return{m:`Vuelves después de ${dias} días. Hoy baja a ${masBajo(x,kg)} kg y retoma con calma.`,kg:masBajo(x,kg),baja:1};
+if(semanaSuave())return{m:'Semana suave: mismo peso, menos series. Llegas fresco a la próxima.',kg:mx};
+if(todas(x.b)){if(x.sec)return{m:'Aguanta un poco más hoy.'};if(!mx)return{m:'<b>Hoy ponle peso.</b>'};
+if(l.f==2)return{m:`Llegaste a todas, pero te pesó. Repite ${n1(mx)} kg una vez más y después subimos.`,kg:mx,igual:1};
+return{m:`<b>Hoy sube a ${n1(mx+salto(x,mx))} kg</b> o la placa que sigue, y vuelve a ${x.a} repeticiones.`,kg:n1(mx+salto(x,mx)),sube:1}}
+if(l.f===0&&!cuida&&!x.sec&&mx&&todas(Math.ceil((x.a+x.b)/2)))return{m:`Te salió fácil. <b>Hoy sube a ${n1(mx+salto(x,mx))} kg</b> o la placa que sigue, desde ${x.a} repeticiones.`,kg:n1(mx+salto(x,mx)),sube:1};
 const h=x.sec?[]:S.log.flatMap(q=>q.x.filter(z=>z[0]==x.id).map(z=>z[1])).slice(-4);
-if(h.length==4&&kg&&Math.max(...h.slice(1).map(e1))<=e1(h[0])*1.005)return target().goal=='lose'||target().goal=='recomp'?{m:'Mantienes tu fuerza mientras bajas: vas bien. Si te sobran ganas, busca una repetición más.',kg}:{m:`Llevas 3 sesiones sin avanzar. Baja a ${n1(Math.round(kg*.9/2.5)*2.5)} kg, hazlo perfecto y vuelve a subir, o cambia de ejercicio.`,kg:n1(Math.round(kg*.9/2.5)*2.5)};
+if(h.length==4&&mx&&Math.max(...h.slice(1).map(e1))<=e1(h[0])*1.005)return target().goal=='lose'||target().goal=='recomp'?{m:'Mantienes tu fuerza mientras bajas: vas bien. Si te sobran ganas, busca una repetición más.',kg:mx}:{m:`Llevas 3 sesiones sin avanzar. Baja a ${masBajo(x,mx)} kg, hazlo perfecto y vuelve a subir, o cambia de ejercicio.`,kg:masBajo(x,mx),baja:1};
+if(!x.sec&&mx&&l.f==2&&l.s.filter(s=>s[1]<x.a).length*2>=l.s.length&&masBajo(x,mx)<mx)return{m:`Estuvo muy pesado. Hoy baja a ${masBajo(x,mx)} kg y complétalas con buena técnica.`,kg:masBajo(x,mx),baja:1};
+// Probaste varios pesos: se toma el más alto que completaste.
+if(!x.sec&&kg&&l.s.some(s=>s[0]!=kg))return{m:`Usa ${n1(kg)} kg en todas las series. Cuando las completes, subimos.`,kg,igual:1,mix:1};
 if(l.s.some(s=>s[1]<x.a)&&!x.sec)return{m:`Quédate en ese peso hasta llegar a ${x.a} en todas.`,kg};
-return{m:'Busca una repetición más con el mismo peso.',kg}}
+return{m:l.f==2?'Te pesó: repite lo mismo hoy. Si sale mejor, suma una repetición.':'Busca una repetición más con el mismo peso.',kg}}
+/* Repeticiones que te tocan hoy en cada serie. Sin historia, no hay meta. */
+function metaR(x){const l=S.last[x.id];if(!l)return null;const c=consejo(x),paso=x.sec?5:1;return Array.from({length:x.sets},(_,j)=>{const r=(l.s[j]||l.s[l.s.length-1])[1];return c.sube||c.baja||c.mix?x.a:Math.max(Math.min(r,x.a),Math.min(x.b,l.f==2?r:r+paso))})}
+/* Cuánto falta para subir de peso: repeticiones que te separan del tope en todas las series. */
+function camino(x){const l=S.last[x.id],c=consejo(x);if(!l)return null;const mx=c.mix?c.kg:Math.max(...l.s.map(s=>s[0])),tot=x.sets*(x.b-x.a),va=Array.from({length:x.sets},(_,j)=>{const s=l.s[j];return s&&s[0]>=mx?Math.max(0,Math.min(x.b,s[1])-x.a):0}).reduce((a,b)=>a+b,0),fal=Array.from({length:x.sets},(_,j)=>{const s=l.s[j];return Math.max(0,x.b-(s&&s[0]>=mx?s[1]:0))}).reduce((a,b)=>a+b,0);return{kg:mx,c,sig:n1(mx+salto(x,mx)),fal,f:c.sube?1:Math.min(1,va/tot)}}
 // Lo que no te gusta también saca sus versiones parecidas.
 const PRIMOS={leched:'leche',blanco:'pescado',papafrita:'papa'};
 const okDish=d=>d.x.every(([f])=>!S.p.no.includes(f)&&!S.p.no.includes(PRIMOS[f])&&!F[f][2].split(' ').some(t=>t&&S.p.al.includes(t)));

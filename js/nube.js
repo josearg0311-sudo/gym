@@ -28,7 +28,7 @@ try{const r=await pide('/auth/v1/token?grant_type=refresh_token',{m:'POST',b:{re
 async function con(ruta,o){try{return await pide(ruta,{...o,acc:await acceso()})}catch(e){if(e.s!=401||e.c=='fuera')throw e;return pide(ruta,{...o,acc:await acceso(true)})}}
 const ocupada=()=>$('#dg').open||!$('#cel').hidden||!!porRec||(Date.now()-tecla<15e3&&!!document.activeElement?.matches('input:not([type=checkbox]),textarea,select'));
 const ponS=o=>{load(copia(o));if(S.kb.cur&&!S.kb.cur.p)S.kb.cur.p=S.kb.cur.v;kbCorre();if(!S.cur)A.norest();return save()};
-const vaciar=()=>{desF=null;$('#des').hidden=true;S=blank();VN++;tema();registrar();kbCorre();A.norest();day=null;save()};
+const vaciar=()=>{desF=null;Fw={};$('#des').hidden=true;S=blank();VN++;tema();registrar();kbCorre();A.norest();day=null;save()};
 async function pasada(){const uid=M.uid,sigue=()=>{if(!M||M.uid!=uid)throw new Fallo('fuera',401)};{const g=leeL(KC);if(g?.uid==uid){M.ver=g.ver;M.unida=g.unida;M.sub=g.sub}else throw new Fallo('fuera',401)}
 for(let i=0;i<6;i++){let base=M.unida?leeL(KB0):null;const v=base?M.ver||0:0,[r]=await con('/rest/v1/gym_datos?select=version,datos'+(v?'&version=neq.'+v:''));sigue();
 if(r){const bo=!!r.datos.borrado;let o=null;if(!bo){try{o=clean(copia(r.datos))}catch{throw new Fallo('malo')}}
