@@ -127,7 +127,7 @@ body[data-tab=nuevo] .masc.grande{width:150px}body[data-tab=nuevo] .hero{padding
 .cor{overflow-wrap:anywhere;font-size:18px}.ver{background:none;padding:0 4px;color:var(--mut);font-size:15px}#fcu .f{margin-top:4px}.card+.fila.sola,.fila.sola+.mnu{margin-top:12px}
 
 /* ---------- Un color para cada cosa: rojo gym, verde comida, azul agua, dorado logros ---------- */
-body{--luz:#d91f3cb8;--acc:var(--red)}body[data-tab=comidas],body[data-tab=anota],body[data-tab=platos],body[data-tab=coc]{--luz:#12a06ca8;--acc:var(--ok);--btn:var(--ver);--bts:var(--vers)}body[data-tab=avance],body[data-tab=med]{--luz:#e0a01f90}
+body{--luz:#d91f3cb8;--acc:var(--red)}body[data-tab=comidas],body[data-tab=anota],body[data-tab=platos],body[data-tab=coc],body[data-tab=cod]{--luz:#12a06ca8;--acc:var(--ok);--btn:var(--ver);--bts:var(--vers)}body[data-tab=avance],body[data-tab=med]{--luz:#e0a01f90}
 .pega{--btn:var(--ver);--bts:var(--vers)}.acc[data-a=comir] .ico{color:var(--ok)!important}.clv [data-v=agu]:not(.ok) .a1{stroke:var(--agua)}.clv [data-v=mov]:not(.ok) .a1{stroke:var(--red)}
 .exd{padding:0 12px}.exd>summary{display:flex;align-items:center;gap:10px;list-style:none;padding:10px 0}.exd>summary::-webkit-details-marker,.nx>summary::-webkit-details-marker{display:none}.exd>summary::after{content:"";width:9px;height:9px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);flex:none;margin:0 4px}.exd[open]>summary::after{transform:rotate(225deg)}.exd[open]{padding-bottom:12px}.exd .num{width:26px;height:26px;border-radius:8px;font-size:16px;line-height:26px}details.card.exd{margin:8px 0}
 .ex.lista .ph,.ex.lista .pil,.ex.lista>p{display:none}.ex.lista .num{background:var(--ok);color:var(--card)}
@@ -166,3 +166,9 @@ a.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:
 .note.malo{background:#c8102e;color:#fff}
 .cmp{position:relative;border-radius:14px;overflow:hidden;background:#0b0e0f;aspect-ratio:3/4}.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cmp i{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#f5b82e}.cmp span{position:absolute;left:8px;bottom:8px;padding:3px 9px;border-radius:8px;background:#0b0e0fcc;color:#fff;font-size:13px;font-weight:600}.cmp span.d{left:auto;right:8px}
 .ran{width:100%;height:44px;margin:6px 0;accent-color:#c8102e;padding:0;background:none;border:0}.lad,.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lad figure,.gal figure{margin:0}.lad img,.gal img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;display:block;background:var(--soft)}.lad figcaption,.gal figcaption{text-align:center;font-size:14px;padding:6px 0}.gal button{width:100%}
+
+/* Pulido */
+button.full+button.full{margin-top:8px}.unod>:only-child{grid-column:1/-1}.tres b{white-space:nowrap}.card .tres b{font-size:28px}#hi-k small{display:block;margin-top:4px}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:24px;height:24px;margin:0;border:2px solid var(--mut);border-radius:7px;background:var(--card) center/16px no-repeat}
+input[type=checkbox]:checked{border-color:var(--btn);background-color:var(--btn);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5.5 5.5L20 6.5'/%3E%3C/svg%3E")}
+@media(forced-colors:active){input[type=checkbox]{appearance:auto;-webkit-appearance:auto}}

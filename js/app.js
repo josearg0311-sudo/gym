@@ -39,8 +39,8 @@ fin:()=>{const c=S.cur,d=curD(),x=d.xs.map(q=>[q.id,c.s[q.key].filter(s=>s[2]).m
 for(const[id,s]of x){// Una sesión suave no borra lo que ya lograste.
 if(c.mo=='c'&&S.last[id]){S.last[id].d=c.d;continue}S.last[id]={d:c.d,s};const f=c.f?.[d.xs.find(q=>q.id==id).key];if([0,1,2].includes(f))S.last[id].f=f}const q=c.car,cm=q&&CAR[q.c]?Math.min(300,Math.round(pt(q.m))):0,l={d:c.d,k:d.k,x};if(cm>0){l.car={c:q.c,m:cm,i:q.i};S.card={c:q.c,m:cm,i:q.i}}S.log.push(l);
 // Minutos de pesas: los del reloj si son creíbles; si no, un estimado por series hechas.
-const n=x.reduce((a,q)=>a+q[1].length,0),tot=d.xs.reduce((a,q)=>a+q.sets,0),est=Math.max(5,Math.round(d.min*Math.min(1,n/tot))),real=Math.round((Date.now()-(c.t0||0))/6e4)-cm,m=c.t0&&real>=est*.6&&real<=est*1.8?real:est,g=d.pier?1.2:1;
-l.m=m;if(c.k=='libre'&&limpio(c.n,30))l.n=limpio(c.n,30);agregaAct(c.d,{a:'gym',n:limpio('Gym: '+d.n.split(':')[0],30),m,i:1,k:Math.round(kcalMet(ACT.gym[1][1],m)*g/5)*5});if(cm>0)agregaAct(c.d,{a:'gym',n:'Cardio: '+CAR[q.c][0].replace('Caminadora, ',''),m:cm,i:q.i,k:kcalMet(CAR[q.c][1][q.i],cm)});
+const n=x.reduce((a,q)=>a+q[1].length,0),tot=d.xs.reduce((a,q)=>a+q.sets,0),est=Math.max(5,Math.round(d.min*Math.min(1,n/tot))),real=Math.round((Date.now()-(c.t0||0))/6e4)-cm,m=c.t0&&real>=est*.6&&real<=est*1.8?real:est,ef=x.reduce((a,q)=>a+q[1].length*ESF(exM(q[0])),0);
+l.m=m;if(c.k=='libre'&&limpio(c.n,30))l.n=limpio(c.n,30);agregaAct(c.d,{a:'gym',n:limpio('Gym: '+d.n.split(':')[0],30),m,i:1,k:kcalG(ACT.gym[1][1],m,ef)});if(cm>0)agregaAct(c.d,{a:'gym',n:'Cardio: '+CAR[q.c][0].replace('Caminadora, ',''),m:cm,i:q.i,k:kcalMet(CAR[q.c][1][q.i],cm)});
 if(c.k!='libre')avanza(d.k);S.cur=null;A.norest();save();render(1)},
 quit:()=>{if(arm('quit')){const c=S.cur;deshacer('Sesión descartada',()=>{if(!S.cur){S.cur=c;arreglarSesion();tab='hoy'}});S.cur=null;A.norest();save();render(1)}},setnext:b=>{S.next=+b.v;S.ade=[];S.fz=plan()[b.v].k;S.cur=null;tab='hoy';save();render(1)},
 swap:b=>{S.pag[b.k]=(S.pag[b.k]||0)+1;save();render()},pick:b=>{S.pick[b.k]=/^\d+$/.test(b.v)?+b.v:b.v;save();render();$('#m-'+b.m)?.scrollIntoView({block:'start'})},
