@@ -225,3 +225,4 @@ body.sgui #rest{display:none}
 .fev{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:none;padding:4px 0;text-align:left;font-weight:400;border-radius:10px}.fev .tx{flex:1}.fe .x{flex:none}
 #des button{white-space:nowrap;flex:none}.bib .mf.sin{display:grid;place-items:center}.bib .mf.sin .ico{width:40px;height:40px;opacity:.45}
 .bib button{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+.rei{margin-bottom:14px}.rei [aria-pressed=true]{background:var(--sel);color:var(--selt)}

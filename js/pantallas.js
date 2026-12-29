@@ -97,4 +97,4 @@ abreD(E[id][0],`<div class="kp"><div><b>${n1((AY(id)&&!sk?Math.min:Math.max)(...
 const hayAyer=()=>day<=day0()&&!Object.keys(S.eat[day]||{}).length&&Object.keys(S.eat[addD(day,-1)]||{}).length>0;
 /* Deshacer: devuelve solo lo que se quitó, sin tocar lo demás. */
 let desF=null,desT=0;
-function deshacer(t,f){desF=f;$('#des span').textContent=t;$('#des').hidden=false;clearTimeout(desT);desT=setTimeout(()=>{$('#des').hidden=true;desF=null},7000)}
+function deshacer(t,f,seg=7){desF=f;$('#des span').textContent=t;$('#des').hidden=false;clearTimeout(desT);desT=setTimeout(()=>{$('#des').hidden=true;desF=null},seg*1e3)}

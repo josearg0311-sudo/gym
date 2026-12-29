@@ -2,7 +2,7 @@
 const KEY='plan-gym-v1',$=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const blank=()=>({t:0,p:null,d:{pain:[],al:[],no:[],meals:'4',mins:'60'},alt:{},next:0,cur:null,last:{},log:[],pick:{},eat:{},w:[],adj:0,adjAt:'',shop:{},mf:{},md:[],me:{},act:{},pag:{},card:null,par:{sem:{},f:{},no:[]},ade:[],fz:'',agua:{},sue:{},fut:{},hist:{},cin:[],ami:[],red:[],pre:{},pas:{},mds:{},ref:[],dia:{},gyms:null,gy:0,dg:[],elg:null,sel:null,fij:{},bk:'',nt:{},cod:{},mr:[],br:20,cfg:{tema:'auto',tono:'d',foco:'',pm:0,rec:{}},kb:{kg:'',min:15,cur:null,log:[]}});
 let alGuardar=null;
-const VER=33; // igual que VERSION en sw.js
+const VER=34; // igual que VERSION en sw.js
 let verT='',S=blank(),tab='hoy',day=null,OKW='Guardado solo en este teléfono.',where=OKW,armed='',porRec=null,pedir=null,sinNet=false,cambiando=false;
 const mayu=s=>s[0].toUpperCase()+s.slice(1),day0=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,toD=s=>{const[a,b,c]=s.split('-');return new Date(a,b-1,c)},addD=(s,n)=>{const d=toD(s);d.setDate(d.getDate()+n);return day0(d)},monday=(s=day0())=>addD(s,-((toD(s).getDay()+6)%7)),nice=s=>toD(s).toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long'}),dow=s=>(toD(s).getDay()+6)%7;
 const load=o=>{S=Object.assign(blank(),o);S.d=Object.assign(blank().d,S.d);edadV(S);S.kb=Object.assign(blank().kb,S.kb);S.par=Object.assign(blank().par,S.par);S.cfg=Object.assign(blank().cfg,S.cfg);VN++;tema();registrar();arreglarSesion()};
