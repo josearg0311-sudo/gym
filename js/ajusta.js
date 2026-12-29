@@ -26,12 +26,13 @@ const z=B[0],t=z.c+faltaR(z.def,V);if(!best||t<best.t)best={...z,t,seg:q.seg}}
 const vis=new Set(S.log.filter(l=>l.d>=monday()).flatMap(l=>l.x.map(x=>x[0]))),r=ds.map(d=>{const z=best.s[d],p=partido(d);if(!z)return{d,p};const D=sesM(z.al,vis,z.ms);return{d,p,k:'ad',mal:z.mal,...D}});
 return{r,g:Object.keys(best.s).length,pre:r.at(-1)?.k?r.at(-1).z:'',seg:best.seg,falta:TODM.filter(m=>V[m]&&best.def[m]>V[m]*.35)}}
 /* Convierte músculos en ejercicios: máquinas primero, sin repetir lo de la semana y con preferencia por los que ya tienen tus pesos. */
-function sesM(al,vis=new Set,ms=TODM,otra=false){al={...al};const us=new Set,L=[],lim=S.p.mins-carMin(),H=musH();const tot=()=>Object.values(al).reduce((a,b)=>a+b,0);
+function sesM(al,vis=new Set,ms=TODM,otra=false,todos=false){al={...al};const us=new Set,L=[],lim=S.p.mins-carMin(),H=musH();const tot=()=>Object.values(al).reduce((a,b)=>a+b,0);
 if(tot()<4)for(const m of[...ms].sort((a,b)=>(H[a]?.d||'')<(H[b]?.d||'')?-1:1)){if(tot()>3)break;if(!al[m])al[m]=1}
 for(const[m,c]of Object.entries(al)){let gs=MUSG[m].filter(g=>pool(g).length);if(m=='Hombros'&&al.Pecho&&c<3)gs=['la','po','ho'].filter(g=>gs.includes(g));const v=g=>[...vis].filter(k=>k.startsWith(g)).length;gs=gs.map((g,i)=>[g,v(g),i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0]);
 for(let j=0;j<c&&gs.length;j++)for(let t=0;t<gs.length;t++){const g=gs[(j+t)%gs.length],op=porTipo(pool(g)).filter(k=>!us.has(k)),fav=S.alt[altK('ad:'+g)],id=op.includes(fav)&&!(otra&&vis.has(fav))?fav:[...op].map((k,i)=>[k,(vis.has(k)?50:0)-(S.last[k]?20:0)+([...us].some(u=>fot(u)==fot(k))?30:0)+(SINF[k]?6:0)+(k=='la2'?3:0)+(VARI[k]?3:0)+tipE(k)*4+i*.1]).sort((a,b)=>a[1]-b[1])[0]?.[0];if(id){us.add(id);vis.add(id);L.push(id);break}}}
-L.sort((a,b)=>ORDG.indexOf(a.slice(0,2))-ORDG.indexOf(b.slice(0,2)));let xs=L.map(xLibre);while(minDia(xs)>lim&&xs.length>3)xs.pop();
-if(!us.size)xs=porTipo(pool('co')).slice(0,3).map(xLibre);else{const co=porTipo(pool('co')).find(k=>!vis.has(k));if(co&&xs.length<8&&minDia([...xs,xLibre(co)])<=lim){xs.push(xLibre(co));vis.add(co)}}
+L.sort((a,b)=>ORDG.indexOf(a.slice(0,2))-ORDG.indexOf(b.slice(0,2)));let xs=L.map(xLibre);// Si no entra en tu tiempo, sale primero lo repetido. Lo que marcaste tú nunca queda fuera.
+while(minDia(xs)>lim&&xs.length>(todos?1:3)){const n={};for(const x of xs)n[exM(x.id)]=(n[exM(x.id)]||0)+1;const mx=Math.max(...Object.values(n));if(todos&&mx<2)break;if(todos)xs.splice(xs.findLastIndex(x=>n[exM(x.id)]==mx),1);else xs.pop()}
+if(!us.size)xs=porTipo(pool('co')).slice(0,3).map(xLibre);else{const co=porTipo(pool('co')).find(k=>!vis.has(k)&&!xs.some(x=>fot(x.id)==fot(k)));if(co&&xs.length<8&&minDia([...xs,xLibre(co)])<=lim){xs.push(xLibre(co));vis.add(co)}}
 const K=Object.keys(al).filter(m=>xs.some(x=>MUSG[m].includes(x.g))).sort((a,b)=>TODM.indexOf(a)-TODM.indexOf(b)),z=zonaM(K);return{n:nomMs(K),ms:K,xs,min:minDia(xs),pier:z=='p',z,suave:semanaSuave(),faltan:0}}
 /* La sesión que toca según tus músculos, o null si sigues tu rutina normal. */
 const tocaA=()=>{const s=semP();if(!s.ad)return null;const h=day0(),x=s.esta.find(q=>q.k&&!q.ya&&q.d>=h);return x?{...x,hoy:x.d==h}:null};
@@ -65,7 +66,7 @@ let Hi=null;const nuevoH=()=>({d:day0(),ms:{},k:'',m:String(S.p.mins),i:1,x:[],g
 function serH(){const k=Object.keys(Hi.ms),T=Math.max(6,Math.round(Math.min(150,pt(Hi.m)||60)/3.1)),w=m=>GRAM.includes(m)?2:1,W=k.reduce((a,m)=>a+w(m),0);for(const m of k)if(!Hi.ms[m].f)Hi.ms[m].n=Math.max(2,Math.min(12,Math.round(T*w(m)/W)))}
 /* Si anotaste ejercicios de un músculo, sus series salen de ahí. */
 const exM=id=>TODM.concat('Core').find(m=>MU[id.slice(0,2)]?.[m]==1),serX=m=>Hi.x.filter(x=>exM(x.id)==m).reduce((a,x)=>a+Math.round(pt(x.s)),0);
-const alM=ms=>{const {n}=cabenM(),al={};for(let i=0;i<n;i++){const m=[...ms].sort((a,b)=>(al[a]||0)/(GRAM.includes(a)?2:1)-(al[b]||0)/(GRAM.includes(b)?2:1))[0];if(m&&(al[m]||0)<4)al[m]=(al[m]||0)+1}return al};
+const alM=ms=>{const n=Math.max(cabenM().n,ms.length),al={};for(let i=0;i<n;i++){const m=[...ms].sort((a,b)=>(al[a]||0)/(GRAM.includes(a)?2:1)-(al[b]||0)/(GRAM.includes(b)?2:1))[0];if(m&&(al[m]||0)<4)al[m]=(al[m]||0)+1}return al};
 /* Gasto de las pesas: tu peso, el tiempo, la intensidad y las series. Medio gasto es estar ahí y descansar; el otro medio es levantar.
    La tabla MET corresponde a una serie cada 2.4 minutos. ef: series, donde una de pierna pesa más y una de brazo menos. */
 const ESF=m=>PIEM.includes(m)?1.25:GRAM.includes(m)?1:.8,kcalG=(met,min,ef)=>min>0?Math.round(netoK(S.p,weightNow(),met*(.5+.5*Math.min(2,ef*2.4/min)),min)):0;
