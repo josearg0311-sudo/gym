@@ -9,7 +9,8 @@ let goal=p.goal,why='';if(age<18){goal='keep';why='Tienes menos de 18: la app no
 const noDef=age<18||!!p.med||bmi<20.5;
 const rep=bmr*[0,1.28,1.38,1.52][p.job],tdee=rep+ejerK(p,kg,goal).dia,f={lose:.8,recomp:.87,gain:1.08,keep:1}[goal],base25=25*m*m,ref=kg>base25?base25+.4*(kg-base25):kg;
 let k=tdee*f+(goal=='keep'&&p.goal!='keep'?0:adj);k=Math.max(k,bmr*1.05,p.sex=='m'?1500:1200,noDef?tdee:0);k=Math.round(k/10)*10;const P=Math.round(ref*(goal=='keep'?1.6:1.9)),G=Math.round(Math.max(ref*.8,k*.22/9)),C=Math.max(0,Math.round((k-P*4-G*9)/4));return{k,P,G,C,goal,why,noDef,rep,ej:tdee-rep,tdee:Math.round(tdee/10)*10,min:Math.max(bmr*1.05,p.sex=='m'?1500:1200,noDef?tdee:0)}}
-const pool=g=>Object.keys(E).filter(k=>k.startsWith(g)&&hayEq(k)&&!E[k][5]?.del&&!S.p.pain.some(x=>E[k][3].includes(x)));
+// Lo nuevo se elige a mano (todo=1). Las variantes (todo=2) solo desde el buscador.
+const pool=(g,todo=0)=>[...(GIDX[g]?.[todo]||[]),...Object.keys(S.me).filter(k=>k.startsWith(g)&&E[k])].filter(k=>hayEq(k)&&!E[k][5]?.del&&!S.p.pain.some(x=>E[k][3].includes(x)));
 /* Semana suave: después de 5 semanas seguidas entrenando casi completo, la sexta lleva menos series. */
 function semanasSeguidas(){let n=0,w=addD(monday(),-7);const ds=new Set(S.log.map(l=>l.d+'|'+l.k)),c={};for(const x of ds){const m=monday(x.split('|')[0]);c[m]=(c[m]||0)+1}while((c[w]||0)>=Math.max(2,S.p.days-1)){n++;w=addD(w,-7)}return n}
 const semanaSuave=()=>una('ss',semanaS),semanaS=()=>{const n=semanasSeguidas();return n>0&&n%6==5};
@@ -60,7 +61,7 @@ const e1=s=>Math.max(...s.map(q=>q[0]*(1+Math.min(q[1],15)/30)));
 const salto=(x,kg)=>['cu','ca','ex','fe','pa','za','gl','ad'].includes(x.g)?kg>=40?5:2.5:kg>=12.5?2.5:1;
 const masBajo=(x,kg)=>{const p=salto(x,kg);return n1(Math.max(1,Math.min(kg-p,Math.round(kg*.9/p)*p)))};
 /* Máquina asistida: ahí los kilos son ayuda, así que avanzar es bajarlos. */
-const AY=id=>id=='ja9'||id=='jai',sinP=id=>!id.includes('_')&&(tipE(id)==4||['red','rem','poc','cor','coz','co13','glf','fea','jak','jal','coy'].includes(id));
+const AY=id=>id=='ja9'||id=='jai',sinP=id=>!id.includes('_')&&([4,7,9,10].includes(tipE(id))||['red','rem','poc','cor','coz','co13','glf','fea','jak','jal','coy'].includes(id)||!!VT[id]&&sinP(VT[id]));
 const e1k=(s,id)=>AY(id)?e1(s.map(q=>[Math.max(1,weightNow()-q[0]),q[1]])):e1(s);
 function consejoA(x,l){const mx=Math.max(...l.s.map(s=>s[0])),to=n=>l.s.length>=Math.min(x.sets,3)&&l.s.every(s=>s[1]>=n),k=n1(Math.max(0,mx-5));if(!mx)return{m:to(x.b)?'Ya lo haces sin ayuda. <b>Baja en 3 segundos</b> o pasa a dominadas.':'Ya lo haces sin ayuda. Busca una repetición más.',kg:0};
 if(to(x.b)&&l.f!=2)return{m:k?`<b>Hoy baja la ayuda a ${k} kg</b> y vuelve a ${x.a} repeticiones.`:'<b>Hoy prueba sin ayuda.</b>',kg:k,sube:1,igual:1};

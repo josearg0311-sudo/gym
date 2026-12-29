@@ -462,7 +462,7 @@ recomp:{s:{c:3,m:3,a:3,z:3,t:2},r:{c:[6,10],m:[8,12],a:[10,15],z:[12,20]},d:[150
 gain:{s:{c:4,m:3,a:3,z:4,t:3},r:{c:[6,10],m:[8,12],a:[8,12],z:[12,20]},d:[180,150,90],q:'Ganar músculo',x:'Más series por músculo y descansos largos para rendir en cada una.'},
 keep:{s:{c:4,m:3,a:2,z:2,t:3},r:{c:[4,6],m:[6,10],a:[8,12],z:[12,15]},d:[180,120,75],q:'Rendir mejor y mantenerte',x:'Fuerza con pocas repeticiones, trabajo a una pierna y core. Menos series para llegar fresco a tu deporte.'}};
 // Cuánto cuenta una serie de cada grupo para cada músculo (1 directo, 0.5 ayuda)
-const MU={pe:{Pecho:1,Tríceps:.5,Hombros:.5},pi:{Pecho:1,Hombros:.5,Tríceps:.5},fl:{Pecho:1},re:{Espalda:1,Bíceps:.5},ja:{Espalda:1,Bíceps:.5},ho:{Hombros:1,Tríceps:.5},la:{Hombros:1},po:{Hombros:1},tr:{Tríceps:1},bi:{Bíceps:1},cu:{Cuádriceps:1,Glúteos:.5},ex:{Cuádriceps:1},ca:{Glúteos:1,Femorales:.5},fe:{Femorales:1},pa:{Pantorrillas:1},za:{Cuádriceps:1,Glúteos:1},gl:{Glúteos:1},ad:{Aductores:1},co:{Core:1},tz:{Trapecios:1},an:{Antebrazos:1},fr:{Hombros:1},mr:{Hombros:.5}};
+const MU={pe:{Pecho:1,Tríceps:.5,Hombros:.5},pi:{Pecho:1,Hombros:.5,Tríceps:.5},fl:{Pecho:1},re:{Espalda:1,Bíceps:.5},ja:{Espalda:1,Bíceps:.5},ho:{Hombros:1,Tríceps:.5},la:{Hombros:1},po:{Hombros:1},tr:{Tríceps:1},bi:{Bíceps:1},cu:{Cuádriceps:1,Glúteos:.5},ex:{Cuádriceps:1},ca:{Glúteos:1,Femorales:.5},fe:{Femorales:1},pa:{Pantorrillas:1},za:{Cuádriceps:1,Glúteos:1},gl:{Glúteos:1},ad:{Aductores:1},co:{Core:1},tz:{Trapecios:1},an:{Antebrazos:1},fr:{Hombros:1},mr:{Hombros:.5},sa:{Cuádriceps:1,Glúteos:.5,Pantorrillas:.5},es:{}};
 
 // Molestias que se pueden marcar
 const PAIN={r:'Rodilla',h:'Hombro',e:'Espalda baja'};

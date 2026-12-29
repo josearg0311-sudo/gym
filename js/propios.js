@@ -1,5 +1,5 @@
 /* ---------- Platos, ingredientes y ejercicios propios ---------- */
-const GRUPOS={pe:'Pecho',pi:'Pecho inclinado',fl:'Aperturas de pecho',re:'Espalda, remo',ja:'Espalda, jalón',ho:'Hombros, press',la:'Hombros, lateral',po:'Hombros, parte de atrás',tr:'Tríceps',bi:'Bíceps',cu:'Pierna, sentadilla o prensa',ex:'Cuádriceps',ca:'Cadera y glúteos',fe:'Femorales',pa:'Pantorrillas',za:'Zancadas',gl:'Glúteos y abductores',ad:'Aductores',co:'Abdomen y core',fr:'Hombros, frontal',mr:'Hombro, rotadores',tz:'Trapecios',an:'Antebrazos'};
+const GRUPOS={pe:'Pecho',pi:'Pecho inclinado',fl:'Aperturas de pecho',re:'Espalda, remo',ja:'Espalda, jalón',ho:'Hombros, press',la:'Hombros, lateral',po:'Hombros, parte de atrás',tr:'Tríceps',bi:'Bíceps',cu:'Pierna, sentadilla o prensa',ex:'Cuádriceps',ca:'Cadera y glúteos',fe:'Femorales',pa:'Pantorrillas',za:'Zancadas',gl:'Glúteos y abductores',ad:'Aductores',co:'Abdomen y core',fr:'Hombros, frontal',mr:'Hombro, rotadores',tz:'Trapecios',an:'Antebrazos',sa:'Saltos',es:'Estiramientos'};
 const MOM={d:'Desayuno',a:'Almuerzo',s:'Media mañana o tarde',c:'Cena'};
 const ALP={...AL,pescado:'Pescado o mariscos',carne:'Carne, pollo o pescado'};
 const nuevoId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,4);

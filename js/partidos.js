@@ -27,7 +27,7 @@ return a&&!ya?`<section class="card"><div class="fila"><span class="mini hecho k
 /* ---------- Récords: se calculan del historial ----------
    Peso: más kilos que nunca. Fuerza: mejor combinación de kilos y repeticiones. Sin kilos: más repeticiones o segundos. */
 const mejor=s=>s.reduce((a,q)=>!a||q[0]>a[0]||q[0]==a[0]&&q[1]>a[1]?q:a,null);
-const sumaRec=(r,id,s,d)=>{const v=s.filter(q=>q[1]>0);if(!v.length||AY(id))return null;const o=r[id],kg=!SEG.includes(id)&&v.some(q=>q[0]>0),m=kg?mejor(v):v.reduce((a,q)=>q[1]>a[1]?q:a),f=kg?v.reduce((a,q)=>e1([q])>e1([a])?q:a):m;let t='',q=m;
+const sumaRec=(r,id,s,d)=>{const v=s.filter(q=>q[1]>0);if(!v.length||AY(id)||id.startsWith('es'))return null;const o=r[id],kg=!SEG.includes(id)&&v.some(q=>q[0]>0),m=kg?mejor(v):v.reduce((a,q)=>q[1]>a[1]?q:a),f=kg?v.reduce((a,q)=>e1([q])>e1([a])?q:a):m;let t='',q=m;
 if(o){if(kg&&m[0]>(o.m[0]||0))t='peso';else if(kg&&e1([f])>e1([o.f])*1.001){t='fuerza';q=f}else if(!kg&&!o.kg&&m[1]>o.m[1])t='reps'}
 const n=r[id]={kg:kg||!!o?.kg,m:o&&(kg?mejor([o.m,m]):o.kg||o.m[1]>=m[1]?o.m:m)||m,f:o?(kg&&e1([f])>e1([o.f])?f:!kg&&!o.kg?(o.m[1]>=m[1]?o.m:m):o.f):f,d:!o||t?d:o.d,n:(o?.n||0)+1};return t?{id,t,q,a:o.m}:null};
 const records=()=>una('re',buscaRec);
