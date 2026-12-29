@@ -56,7 +56,8 @@ if(esIOS()&&instalada()&&navigator.canShare?.({files:[f]})){try{await navigator.
 const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);el.textContent='Descargado'},
 restore:()=>recibir($('#bk').value),siRec:()=>{const o=porRec;porRec=null;poner(o)},noRec:()=>{porRec=null;render()},
 instalar:async()=>{const p=pedir;pedir=null;if(p)try{await p.prompt();await p.userChoice}catch{}avisar()},
-actualizar:async()=>{const g=await navigator.serviceWorker.getRegistration();if(g?.waiting){cambiando=true;g.waiting.postMessage('actualizar')}else location.reload()},
+actualizar:async()=>{const n=$('#nueva');if(n.dataset.ya){delete n.dataset.ya;n.hidden=true;return}const g=await navigator.serviceWorker?.getRegistration();if(g?.waiting){cambiando=true;g.waiting.postMessage('actualizar')}else location.reload()},
+buscaV:async()=>{const pon=t=>{verT=t;if(tab=='perfil')render()},g=await navigator.serviceWorker?.getRegistration().catch(()=>{});if(!g){pon('Este navegador no guarda la app. Ciérrala y ábrela con internet');return}if(g.waiting){A.actualizar();return}if(!navigator.onLine){pon('No tienes internet ahora');return}pon('Buscando...');try{await g.update()}catch{pon('No pude buscar. Revisa tu internet');return}pon(g.waiting?'Lista: toca para actualizar':g.installing?'Bajando la versión nueva...':'Tienes la última versión')},
 wipe:()=>{if(arm('wipe')){desF=null;$('#des').hidden=true;if(M){borrarC();return}borraF('local');S=blank();VN++;tema();registrar();kbCorre();A.norest();save();render(1)}}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){const k=b.id;const a=S.p&&juego(),lg=S.log.length;if($('#dg').open&&$('#dg').contains(b)&&['comir'].includes(b.dataset.a))$('#dg').close();A[b.dataset.a]({...b.dataset},b);if(a&&S.p&&!['siRec','wipe','make','restore','celige','csal'].includes(b.dataset.a))celebra(a,juego(),S.log.length>lg?['¡Sesión completa!']:[])}});
 document.addEventListener('change',e=>{const t=e.target;if(t.id=='ef'&&t.files[0]){leerFoto(t.files[0]);return}if(t.id=='ms'&&t.value){Fm.x.push([t.value,'']);Fm.av='';render();return}const f=e.target.id=='bf'&&e.target.files[0];if(!f)return;if(f.size>2e7){$('#bkm').textContent='Ese archivo es muy grande para ser un respaldo.';return}f.text().then(recibir,()=>{$('#bkm').textContent='No se pudo leer el archivo.'})});
@@ -76,12 +77,15 @@ if(M){dice('');sincro()}
 addEventListener('beforeinstallprompt',e=>{pedir=e;avisar()});
 addEventListener('appinstalled',()=>{pedir=null;avisar()});
 if('serviceWorker'in navigator){
-const sw=navigator.serviceWorker,aviso=()=>{$('#nueva').hidden=false};
+const sw=navigator.serviceWorker,barra=(t,b,ya)=>{const n=$('#nueva');$('#nuT').innerHTML=t;n.querySelector('button').textContent=b;if(ya)n.dataset.ya=1;else delete n.dataset.ya;n.hidden=false},aviso=()=>{barra('<b>Hay una versión nueva.</b> Tus datos se quedan.','Actualizar');verT='Lista: toca para actualizar';if(tab=='perfil')render()},
+// Sin nada a medias: ni sesión, ni reloj, ni algo que estés escribiendo.
+quieta=()=>S.p&&!S.cur&&!S.kb.cur&&!Cr.on&&['hoy','rutina','comidas','avance','perfil'].includes(tab)&&!$('#dg').open&&$('#cel').hidden&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName),cambia1=g=>{if(!g.waiting||cambiando||!sw.controller)return;cambiando=true;g.waiting.postMessage('actualizar')};
+try{const a=localStorage.getItem('plan-gym-ver');if(a!=VER){localStorage.setItem('plan-gym-ver',VER);if(S.p)barra(`<b>Actualizada.</b> Ya tienes la versión ${VER}.`,'Listo',1)}}catch{}
 sw.addEventListener('message',e=>{if(e.data?.ir)irA(e.data.ir);if(e.data=='completa'){sinNet=true;avisar()}});
 // Las fotos se guardan unos segundos después, para no quitarle internet a lo que estás viendo.
 sw.ready.then(g=>setTimeout(()=>g.active?.postMessage('fotos'),4000));
 sw.addEventListener('controllerchange',()=>{if(cambiando)location.reload()});
 // Primero abre la app; guardar todo para usarla sin internet va después.
-(document.readyState=='complete'?Promise.resolve():new Promise(r=>addEventListener('load',r))).then(()=>sw.register('sw.js',{updateViaCache:'none'})).then(g=>{if(g.waiting&&sw.controller)aviso();
-g.addEventListener('updatefound',()=>{const n=g.installing;n?.addEventListener('statechange',()=>{if(n.state=='installed'&&sw.controller)aviso()})});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)g.update().catch(()=>{})})}).catch(()=>{})}
+(document.readyState=='complete'?Promise.resolve():new Promise(r=>addEventListener('load',r))).then(()=>sw.register('sw.js',{updateViaCache:'none'})).then(g=>{if(g.waiting&&sw.controller){if(quieta())cambia1(g);else aviso()}
+g.addEventListener('updatefound',()=>{const n=g.installing;n?.addEventListener('statechange',()=>{if(n.state=='installed'&&sw.controller){if(document.hidden&&quieta())cambia1(g);else aviso()}else if(n.state=='redundant'&&verT.startsWith('Bajando')){verT='Se cortó. Toca para intentar otra vez';if(tab=='perfil')render()}})});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)g.update().catch(()=>{});else if(quieta())cambia1(g)})}).catch(()=>{})}
