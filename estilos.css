@@ -168,7 +168,7 @@ a.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:
 .ran{width:100%;height:44px;margin:6px 0;accent-color:#c8102e;padding:0;background:none;border:0}.lad,.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lad figure,.gal figure{margin:0}.lad img,.gal img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;display:block;background:var(--soft)}.lad figcaption,.gal figcaption{text-align:center;font-size:14px;padding:6px 0}.gal button{width:100%}
 
 /* Pulido */
-button.full+button.full{margin-top:8px}.unod>:only-child{grid-column:1/-1}.tres b{white-space:nowrap}.card .tres b{font-size:28px}#hi-k small{display:block;margin-top:4px}
+button.full+button.full{margin-top:12px}.unod>:only-child{grid-column:1/-1}.tres b{white-space:nowrap}.card .tres b{font-size:28px}#hi-k small{display:block;margin-top:4px}
 input[type=checkbox]{appearance:none;-webkit-appearance:none;width:24px;height:24px;margin:0;border:2px solid var(--mut);border-radius:7px;background:var(--card) center/16px no-repeat}
 input[type=checkbox]:checked{border-color:var(--btn);background-color:var(--btn);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5.5 5.5L20 6.5'/%3E%3C/svg%3E")}
 @media(forced-colors:active){input[type=checkbox]{appearance:auto;-webkit-appearance:auto}}
@@ -224,3 +224,4 @@ body.sgui #rest{display:none}
 .card>:last-child{margin-bottom:0}.card>fieldset.ch:first-child,.card>p:first-child{margin-top:0}summary small{font-weight:400}
 .fev{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:none;padding:4px 0;text-align:left;font-weight:400;border-radius:10px}.fev .tx{flex:1}.fe .x{flex:none}
 #des button{white-space:nowrap;flex:none}.bib .mf.sin{display:grid;place-items:center}.bib .mf.sin .ico{width:40px;height:40px;opacity:.45}
+.bib button{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
