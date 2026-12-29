@@ -36,7 +36,7 @@ const K=Object.keys(al).filter(m=>xs.some(x=>MUSG[m].includes(x.g))).sort((a,b)=
 /* La sesión que toca según tus músculos, o null si sigues tu rutina normal. */
 const tocaA=()=>{const s=semP();if(!s.ad)return null;const h=day0(),x=s.esta.find(q=>q.k&&!q.ya&&q.d>=h);return x?{...x,hoy:x.d==h}:null};
 const porqueA=()=>{const e=elgV();if(e&&!fueraP().length)return`Elegiste ${nomMs(e.ms).toLowerCase()} para ${cuando(e.d).toLowerCase()}. Lo demás se acomoda alrededor.`;const L=fueraP().filter(l=>l.d>=monday()||l.d==addD(day0(),-1)),n=[...new Set(L.map(l=>nomL(l).split(':')[0].toLowerCase()))].slice(-2);return`Ya hiciste ${yM(n)}. Los días que quedan completan los músculos que faltan.`};
-const empiezaA=D=>{const d={...D};S.cur={k:'libre',ad:1,n:limpio(D.n,30),d:day0(),t0:Date.now(),ex:D.xs.map(x=>x.id),s:armaSes(d,modoS),...(modoS?{mo:modoS}:{})};modoS='';Gk='';tab='hoy';save();render(1)};
+const empiezaA=D=>{const d={...D};S.cur={k:'libre',ad:1,n:limpio(D.n,30),d:day0(),t0:Date.now(),ex:D.xs.map(x=>x.id),s:armaSes(d,modoS),...(modoS?{mo:modoS}:{})};modoS='';Gk='';S.sel=null;tab='hoy';save();render(1)};
 /* ---------- Calorías según el día: la semana suma lo mismo ---------- */
 const nAct=()=>Math.min(6,S.p.days+Object.keys(S.par.sem).length);
 /* a: lo que sube un día activo. b: lo que baja uno de descanso. Sin déficit extra para quien no debe tenerlo. */

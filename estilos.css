@@ -201,3 +201,6 @@ body.sgui #rest{display:none}
 .dsc0 .gf{aspect-ratio:3.4}.dsc0 h2{font-size:23px}.gds{margin:10px 0}.g1 .rec{text-align:left}
 .g4 input{font-size:28px}.g5 input{font-size:22px}
 @media(max-width:345px){.gns{grid-template-columns:1fr}.gn{display:grid;grid-template-columns:98px 1fr;align-items:center;text-align:left}.gn button,.gn input{height:52px}.gn>div{margin:0}}
+/* Mi entreno */
+.fe{padding:6px 0;gap:10px}.fe .mf0{padding:0;background:none;flex:none;border-radius:10px;line-height:0;min-height:48px}.fe1{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:none;padding:4px 0;text-align:left;font-weight:400;min-height:48px;border:0;color:inherit}.fe1 .tx{flex:1;min-width:0}.fe .cq{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--ink)}.fe .cq .ico{width:19px;margin:0}.fe:not(.no) .cq{background:var(--ver);color:#fff}
+.fijo{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:3;margin-top:14px}.fijo .p{box-shadow:0 6px 22px #0006}.ent .dos button{padding-inline:6px}

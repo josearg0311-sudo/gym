@@ -9,6 +9,13 @@ const gNum=(x,j,f,v,ph,l)=>`<div class="gn${String(v).length>4?' g5':String(v).l
 const gMeta=(x,j)=>S.cur.mo=='c'?x.a:metaR(x)?.[j]??x.a;
 let resT=0;const gQ=()=>Math.max(0,Math.ceil((end-Date.now())/1e3)),gR=2*Math.PI*52;
 const gDes=(q,sig)=>`<div class="gdes" role="timer"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="a0"/><circle cx="60" cy="60" r="52" class="a1" id="rgc" stroke-dasharray="${gR*q/Math.max(q,resT)} ${gR}" transform="rotate(-90 60 60)"/></svg><b id="rgt">${reloj(q)}</b><div><small>Descansa</small><p>${sig}</p><div class="dos"><button data-a="mas30">+30 s</button><button data-a="norest">Saltar</button></div></div></div>`;
+/* Cambiar los kilos de una serie pendiente también cambia las que siguen con ese mismo peso. */
+function ponK(k,j,f,v){const s=S.cur.s[k],a=s[j][f];s[j][f]=v;if(f||s[j][2])return;for(let i=j+1;i<s.length;i++)if(!s[i][2]&&s[i][0]===a){s[i][0]=v;const e=document.getElementById(`k-${k}-${i}`);if(e)e.value=v}}
+/* Si el celular cerró la app en pleno descanso, el reloj sigue donde iba. */
+function retoma(){const z=S.cur?.des,q=Array.isArray(z)?(z[0]-Date.now())/1e3:0;if(q>1&&q<900){rest(q);if(z[1]>=q&&z[1]<900)S.cur.des[1]=resT=z[1];if(guiada())render()}}
+/* Sesión que quedó abierta hace horas: primero se decide qué hacer con ella. */
+const olvidada=c=>c.t0>0&&Date.now()-Math.max(c.t0,c.vis||0)>4*36e5;
+function vOlv(c,d){const n=d.xs.reduce((a,x)=>a+(c.s[x.key]||[]).filter(s=>s[2]).length,0),h=c.d==day0()?'de hoy':c.d==addD(day0(),-1)?'de ayer':'del '+nice(c.d).toLowerCase();return`<h1 class="tt">Sesión abierta</h1><section class="card"><h3>${d.n}</h3><p>Dejaste abierta la sesión ${h}. ${n?`Tienes ${n} ${n==1?'serie hecha':'series hechas'}.`:'No marcaste ninguna serie.'}</p>${n?`<button class="p full" data-a="fin">Guardar lo que hice</button>`:''}<button class="${n?'':'p '}full sep" data-a="sigue">${n?'Seguir entrenando':'Empezarla ahora'}</button><button class="full sep" data-a="quit">${armed=='quit'?'Toca otra vez para descartar':'Descartar sesión'}</button></section>`}
 function vGui(c){const L=gLis(c),x=gAct(L),tot=L.reduce((a,z)=>a+S.cur.s[z.key].length,0),ya=L.reduce((a,z)=>a+S.cur.s[z.key].filter(s=>s[2]).length,0),i=x?L.indexOf(x):L.length,
 cab=`<section class="gh"><div class="cab"><h1>${c.n}</h1><b id="seT" role="timer">${largo((Date.now()-S.cur.t0)/1e3)}</b></div><div class="gp" role="img" aria-label="${ya} de ${tot} series">${L.map((z,q)=>`<i class="${q==i?'ac':''}"><u style="width:${S.cur.s[z.key].filter(s=>s[2]).length/S.cur.s[z.key].length*100}%"></u></i>`).join('')}</div><p>${x?`Ejercicio ${i+1} de ${L.length}`:'Cierre'}<span>${ya} de ${tot} series</span></p></section>`,
 nav=`<div class="gnav"><button data-a="gir" data-v="${i?L[i-1].key:''}" ${i?'':'disabled'} aria-label="Ejercicio anterior">${ico('vol')}</button><button data-a="gses" data-v="l">Ver toda la sesión</button><button data-a="gir" data-v="${i<L.length-1?L[i+1].key:'fin'}" ${x?'':'disabled'} aria-label="Ejercicio siguiente">${ico('ir')}</button></div>`,
@@ -23,9 +30,10 @@ ${ok&&Gj==null?`${x.sec?'':`<fieldset class="ch sen"><legend>¿Cómo lo sentiste
 ${!ya?`<button class="full" data-a="cal" data-v="gym">${ico('reloj')}Calentar primero, con reloj</button>${S.cur.mo?`<p class="note">${S.cur.mo=='c'?'<b>Sesión suave.</b> Mismo peso y deja 3 repeticiones en reserva.':'<b>Sesión corta.</b> Solo lo más importante.'}</p>`:''}`:''}
 ${x.n>1&&!s.some(z=>z[2])?`<section class="card gcm">${altE(x,1,s)}</section>`:''}<details class="card" id="gd"><summary>Técnica, última vez y notas</summary><div class="pil"><b>${rx(x)}</b><span>Descansa ${desc(x)}</span>${x.sec?'':`<span>${reserva(x)}</span>`}</div><p>${e[2]}</p>${i?'':calienta(x)}<p class="cons">${S.cur.mo=='c'?`Hoy suave: repite tu peso y haz ${x.a}${x.sec?' segundos':' repeticiones'} sin llegar al límite.`:hint(x)}</p>${piesE(x)}<p class="m">Si algo te da un dolor punzante, para ese ejercicio.</p></details>${nav}`}
 const AG={
+sigue:()=>{const c=S.cur;if(!c)return;c.d=day0();c.t0=c.vis=Date.now();save();render(1)},
 gir:b=>{Gk=b.v;Gj=null;elige='';render(1)},gse:b=>{const j=b.v===''?null:+b.v;Gj=Gj===j?null:j;render()},
 gses:b=>{S.cfg.ses=b.v=='l'?'l':'';Gj=null;save();render(1);if(b.v=='l'&&Gk&&Gk!='fin')$('#ex-'+CSS.escape(Gk))?.scrollIntoView({block:'start'})},
 gst:b=>{const x=gAct(gLis(curD()));if(!x)return;const s=S.cur.s[x.key],p=s.findIndex(z=>!z[2]),j=Gj!=null&&s[Gj]?Gj:p;if(j<0)return;const f=+b.f,v=+b.v;
-if(f)s[j][1]=String(Math.max(1,Math.min(600,(Math.round(pt(s[j][1]))||gMeta(x,j))+v*(x.sec?5:1))));
+if(f)ponK(x.key,j,1,String(Math.max(1,Math.min(600,(Math.round(pt(s[j][1]))||gMeta(x,j))+v*(x.sec?5:1)))));
 // El primer toque sin peso parte de tu última vez, o de una carga chica.
-else{const a=pt(s[j][0]),k=a||0,pa=salto(x,v<0?Math.max(0,k-.1):k);s[j][0]=String(n1(Math.max(0,Math.min(500,k?k+v*pa:v>0?5:0))))||''}save();render()}};
+else{const a=pt(s[j][0]),k=a||0,pa=salto(x,v<0?Math.max(0,k-.1):k);ponK(x.key,j,0,String(n1(Math.max(0,Math.min(500,k?k+v*pa:v>0?5:0)))))}save();render()}};
