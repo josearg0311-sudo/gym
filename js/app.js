@@ -21,7 +21,7 @@ if(S.p&&S.p.meals!=p.meals){S.pick={};S.pag={};for(const[k,x]of Object.entries(S
 function poner(o){desF=null;Fw={};$('#des').hidden=true;load(o);if(S.kb.cur&&!S.kb.cur.p)S.kb.cur.p=S.kb.cur.v;kbCorre();day=null;abre=null;tab='hoy';A.norest();save();render(1)}
 function recibir(x){let o;try{o=clean(JSON.parse(x))}catch{$('#bkm').textContent='Ese texto o archivo no es un respaldo válido.';return}if(!S.p){poner(o);return}porRec=o;render();$('#conf').scrollIntoView({block:'center'})}
 /* Series vacías con el peso que te toca hoy. */
-const vacias=x=>{const l=S.last[x.id]?.s,c=consejo(x);return Array.from({length:x.sets},(_,j)=>[x.sec||!l?'':String((c.sube||c.igual&&c.kg||c.kg&&c.kg<Math.max(...l.map(s=>s[0]))?c.kg:(l[j]||l[l.length-1])[0])||''),'',0])};
+const vacias=x=>{const l=S.last[x.id]?.s,c=consejo(x);return Array.from({length:x.sets},(_,j)=>[x.sec?'':!l?String(c.kg||''):String((c.sube||c.igual&&c.kg||c.kg&&c.kg<Math.max(...l.map(s=>s[0]))?c.kg:(l[j]||l[l.length-1])[0])||''),'',0])};
 const quitaC=k=>{const d=day,x=S.eat[d]?.[k];if(!x)return;delete S.eat[d][k];deshacer('Comida quitada',()=>{(S.eat[d]=S.eat[d]||{})[S.eat[d][k]?'x'+Date.now():k]=x})};
 const A={...AP,...AK,...AC,...APa,...AM,...AN,...AO,...AR,...AH,...AS,...AT,...AB,...AA,...AV,...AE,...AF,...AD,...APL,...AOR,...AG,...AEL,
 one:b=>{S.d[b.k]=b.v;save();render()},multi:b=>{const a=S.d[b.k],i=a.indexOf(b.v);i<0?a.push(b.v):a.splice(i,1);save();render()},

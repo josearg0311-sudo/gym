@@ -59,7 +59,17 @@ const e1=s=>Math.max(...s.map(q=>q[0]*(1+Math.min(q[1],15)/30)));
 /* Progresión: primero completas las repeticiones, después sube el peso. l.f es cómo se sintió: 0 fácil, 1 bien, 2 muy pesado. */
 const salto=(x,kg)=>['cu','ca','ex','fe','pa','za','gl','ad'].includes(x.g)?kg>=40?5:2.5:kg>=12.5?2.5:1;
 const masBajo=(x,kg)=>{const p=salto(x,kg);return n1(Math.max(1,Math.min(kg-p,Math.round(kg*.9/p)*p)))};
-function consejo(x){const l=S.last[x.id];if(!l)return{m:x.sec?'Primera vez: aguanta con buena postura.':'Primera vez: busca un peso que te deje 2 o 3 repeticiones en reserva.'};
+/* Máquina asistida: ahí los kilos son ayuda, así que avanzar es bajarlos. */
+const AY=id=>id=='ja9'||id=='jai',sinP=id=>!id.includes('_')&&(tipE(id)==4||id=='red');
+const e1k=(s,id)=>AY(id)?e1(s.map(q=>[Math.max(1,weightNow()-q[0]),q[1]])):e1(s);
+function consejoA(x,l){const mx=Math.max(...l.s.map(s=>s[0])),to=n=>l.s.length>=Math.min(x.sets,3)&&l.s.every(s=>s[1]>=n),k=n1(Math.max(0,mx-5));if(!mx)return{m:to(x.b)?'Ya lo haces sin ayuda. <b>Baja en 3 segundos</b> o pasa a dominadas.':'Ya lo haces sin ayuda. Busca una repetición más.',kg:0};
+if(to(x.b)&&l.f!=2)return{m:k?`<b>Hoy baja la ayuda a ${k} kg</b> y vuelve a ${x.a} repeticiones.`:'<b>Hoy prueba sin ayuda.</b>',kg:k,sube:1,igual:1};
+if(l.f==2&&l.s.filter(s=>s[1]<x.a).length*2>=l.s.length)return{m:`Estuvo muy pesado. Hoy ponle ${n1(mx+5)} kg de ayuda y complétalas.`,kg:n1(mx+5),baja:1,igual:1};
+return{m:'Misma ayuda y busca una repetición más. En esta máquina, menos kilos es más difícil.',kg:mx}}
+/* Primera vez en una variante: parte de lo que ya levantas en el ejercicio base. A un brazo o pierna, un poco menos de la mitad. */
+function parte(x){const b=x.id=='ex2'?'ex1':VARI[x.id]?.[0],l=b&&S.last[b];if(!l||AY(b))return null;const mx=Math.max(...l.s.map(s=>s[0])),p=salto(x,mx/2),k=Math.floor(mx*(/a una? (brazo|pierna)/.test(E[x.id][0])?.45:.9)/p)*p;return k>0?{kg:n1(k),mx,b}:null}
+function consejo(x){const l=S.last[x.id];if(!l){if(x.sec)return{m:'Primera vez: aguanta con buena postura.'};if(AY(x.id))return{m:`Primera vez: pon ayuda hasta que te salgan ${x.a}. En esta máquina, menos kilos es más difícil.`};if(sinP(x.id))return{m:'Primera vez: hazlo con tu propio peso y deja 2 o 3 repeticiones en reserva.'};const p=parte(x);return p?{m:`Primera vez. En ${E[p.b][0].toLowerCase()} usas ${n1(p.mx)} kg: <b>prueba con ${p.kg} kg</b> y ajusta.`,kg:p.kg}:{m:'Primera vez: busca un peso que te deje 2 o 3 repeticiones en reserva.'}}
+if(AY(x.id))return consejoA(x,l);
 const mx=Math.max(...l.s.map(s=>s[0])),bien=l.s.filter(s=>s[1]>=x.a).map(s=>s[0]),kg=bien.length?Math.max(...bien):mx,cuida=cuidaP(),todas=n=>l.s.length>=Math.min(x.sets,3)&&l.s.every(s=>s[1]>=n);
 const dias=isDate(l.d)?Math.round((toD(day0())-toD(l.d))/864e5):0;
 if(dias>21&&kg>1)return{m:`Vuelves después de ${dias} días. Hoy baja a ${masBajo(x,kg)} kg y retoma con calma.`,kg:masBajo(x,kg),baja:1};
@@ -78,7 +88,7 @@ return{m:l.f==2?'Te pesó: repite lo mismo hoy. Si sale mejor, suma una repetici
 /* Repeticiones que te tocan hoy en cada serie. Sin historia, no hay meta. */
 function metaR(x){const l=S.last[x.id];if(!l)return null;const c=consejo(x),paso=x.sec?5:1;return Array.from({length:x.sets},(_,j)=>{const r=(l.s[j]||l.s[l.s.length-1])[1];return c.sube||c.baja||c.mix?x.a:Math.max(Math.min(r,x.a),Math.min(x.b,l.f==2?r:r+paso))})}
 /* Cuánto falta para subir de peso: repeticiones que te separan del tope en todas las series. */
-function camino(x){const l=S.last[x.id],c=consejo(x);if(!l)return null;const mx=c.mix?c.kg:Math.max(...l.s.map(s=>s[0])),tot=x.sets*(x.b-x.a),va=Array.from({length:x.sets},(_,j)=>{const s=l.s[j];return s&&s[0]>=mx?Math.max(0,Math.min(x.b,s[1])-x.a):0}).reduce((a,b)=>a+b,0),fal=Array.from({length:x.sets},(_,j)=>{const s=l.s[j];return Math.max(0,x.b-(s&&s[0]>=mx?s[1]:0))}).reduce((a,b)=>a+b,0);return{kg:mx,c,sig:n1(mx+salto(x,mx)),fal,f:c.sube?1:Math.min(1,va/tot)}}
+function camino(x){const l=S.last[x.id],c=consejo(x);if(!l)return null;if(AY(x.id)){const k=Math.max(...l.s.map(s=>s[0])),f=Array.from({length:x.sets},(_,j)=>Math.max(0,x.b-(l.s[j]?.[1]||0))).reduce((a,b)=>a+b,0);return{kg:k,c,sig:n1(Math.max(0,k-5)),fal:f,f:c.sube?1:Math.max(0,1-f/(x.sets*(x.b-x.a)))}}const mx=c.mix?c.kg:Math.max(...l.s.map(s=>s[0])),tot=x.sets*(x.b-x.a),va=Array.from({length:x.sets},(_,j)=>{const s=l.s[j];return s&&s[0]>=mx?Math.max(0,Math.min(x.b,s[1])-x.a):0}).reduce((a,b)=>a+b,0),fal=Array.from({length:x.sets},(_,j)=>{const s=l.s[j];return Math.max(0,x.b-(s&&s[0]>=mx?s[1]:0))}).reduce((a,b)=>a+b,0);return{kg:mx,c,sig:n1(mx+salto(x,mx)),fal,f:c.sube?1:Math.min(1,va/tot)}}
 // Lo que no te gusta también saca sus versiones parecidas.
 const PRIMOS={leched:'leche',blanco:'pescado',papafrita:'papa'};
 const okDish=d=>d.x.every(([f])=>!S.p.no.includes(f)&&!S.p.no.includes(PRIMOS[f])&&!F[f][2].split(' ').some(t=>t&&S.p.al.includes(t)));

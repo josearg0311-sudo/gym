@@ -18,7 +18,7 @@ const carS=w=>diasS(w).reduce((a,d)=>a+(S.act[d]||[]).reduce((q,x)=>q+(x.a=='gym
 const movS=w=>diasS(w).filter(d=>(S.act[d]||[]).some(x=>/^Movilidad: /.test(x.n||''))).length;
 const sesS=w=>S.log.filter(l=>l.d>=w&&l.d<=addD(w,6)).length;
 /* Ejercicios en los que superaste tu vez anterior. */
-function subeS(w){const f=addD(w,6),u={},ok=new Set;for(const l of S.log){if(l.d>f)break;for(const[id,s]of l.x){if(!s.length)continue;const v=e1(s)||Math.max(...s.map(q=>q[1]))/1e3;if(l.d>=w&&u[id]&&v>u[id]*1.004)ok.add(id);u[id]=v}}return ok.size}
+function subeS(w){const f=addD(w,6),u={},ok=new Set;for(const l of S.log){if(l.d>f)break;for(const[id,s]of l.x){if(!s.length)continue;const v=e1k(s,id)||Math.max(...s.map(q=>q[1]))/1e3;if(l.d>=w&&u[id]&&v>u[id]*1.004)ok.add(id);u[id]=v}}return ok.size}
 const pasS=w=>{const l=diasS(w).map(d=>S.pas[d]).filter(Boolean);return l.length?Math.round(l.reduce((a,b)=>a+b)/l.length):0};
 function metasO(w=monday()){const g=goalE(),L=diasS(w),n=k=>L.filter(d=>d<=day0()&&logro(k,d)).length,X={
 ses:['Entrenar',diaE(w),S.p.days,'días','gym','hoy'],car:['Cardio y deporte',carS(w),S.p.med||S.p.lvl==0?{lose:90,recomp:60,gain:40,keep:60}[g]:{lose:150,recomp:100,gain:50,keep:90}[g],'min','act','act'],
