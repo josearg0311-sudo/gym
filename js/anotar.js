@@ -46,7 +46,7 @@ plq:b=>{const x=Fc.t[b.i],p=pasoI(x),q=n1(b.v>0?x.q+p:x.q-(x.u=='p'||x.u=='u'?p:
 plx:b=>{Fc.t.splice(+b.i,1);render()},
 plmano:()=>{const n=Fc.q.trim();Object.assign(Fc,{modo:'rap',n:n.slice(0,60).replace(/^./,c=>c.toUpperCase()),q:''});render(1);$('#o-k')?.focus()},
 plnose:b=>{Fc.k=b.v;Fc.P=String(Math.round(b.v*.05));if(!Fc.n.trim())Fc.n='Comida a ojo';render()},
-plok:()=>{const mal=Fc.t.find(x=>!(x.q>0)||valI(x).k>5000);if(mal){$('#om').textContent=`Revisa cuánto comiste de ${mal.n}.`;return}for(const x of Fc.t)anotar(Fc.d,Fc.m,{n:x.n,...valI(x),h:deHm(Fc.h),q:x.q,u:x.u});day=Fc.d;abre=Fc.m=='x'?-1:+Fc.m;const m=Fc.m,n=Fc.t.length;Fc=null;Bo=null;save();tab='comidas';render(1);$('#m-'+m)?.scrollIntoView({block:'center'})},
+plok:()=>{const mal=Fc.t.find(x=>!(x.q>0)||valI(x).k>5000);if(mal){$('#om').textContent=`Revisa cuánto comiste de ${mal.n}.`;return}for(const x of Fc.t)anotar(Fc.d,Fc.m,{n:x.n,...valI(x),h:deHm(Fc.h),q:x.q,u:x.u});day=Fc.d;abre=Fc.m=='x'?-1:+Fc.m;const m=Fc.m,n=Fc.t.length;Fc=null;Bo=null;save();SB={},tab='comidas';render(1);$('#m-'+m)?.scrollIntoView({block:'center'})},
 edc:b=>{const x=S.eat[day]?.[b.k];if(!x)return;Ed={k:b.k,x:x.z||!x.k?null:deX(x),m:String((/^\d$/.test(b.k)?+b.k:x.m)??'x'),h:x.h!=null?hm(x.h):''};vEd()},
 edq:b=>{const x=Ed.x,p=pasoI(x),q=n1(b.v>0?x.q+p:x.q-(x.u=='p'||x.u=='u'?p:pasoI({...x,q:x.q-1})));if(q<=0)return;x.q=Math.min(q,x.u=='p'||x.u=='u'?20:3000);$('[data-pl=e]').value=n1(x.q);$('#ed-k').innerHTML=edV()},
 edm:b=>{Ed.m=b.v;document.querySelectorAll('[data-a=edm]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.v==b.v))},

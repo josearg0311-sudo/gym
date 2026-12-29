@@ -80,8 +80,8 @@ comir:b=>{if(b.hoy)day=day0();Fc=nuevaCom(b.m,b.m==null&&(!day||day==day0())?dia
 comdia:()=>{const a=Fc.d==day0(),n=nuevaCom(null,a?addD(day0(),-1):day0());Fc.d=n.d;Fc.m=n.m;Fc.h=n.h;render()},
 fcm:b=>{Fc.m=b.v;render()},fcmodo:b=>{Fc.modo=b.v;render(1)},
 other:()=>{const k=pt(Fc.k),n=limpio(Fc.n,60);if(!n||k<=0||k>5000||pt(Fc.P)<0||pt(Fc.P)>400||pt(Fc.C)>900||pt(Fc.G)>400){$('#om').textContent='Pon qué comiste y un estimado de calorías.';return}
-const v=c=>/\d/.test(Fc[c])?pt(Fc[c]):null;if(Fc.t.length){Fc.t.push(deX({n,k,P:v('P'),C:v('C'),G:v('G')}));Object.assign(Fc,{modo:'bus',n:'',k:'',P:'',C:'',G:''});render(1);return}anotar(Fc.d,Fc.m,{n,k,P:v('P'),C:v('C'),G:v('G'),h:deHm(Fc.h)});Fc=null;save();tab='comidas';render(1)},
+const v=c=>/\d/.test(Fc[c])?pt(Fc[c]):null;if(Fc.t.length){Fc.t.push(deX({n,k,P:v('P'),C:v('C'),G:v('G')}));Object.assign(Fc,{modo:'bus',n:'',k:'',P:'',C:'',G:''});render(1);return}anotar(Fc.d,Fc.m,{n,k,P:v('P'),C:v('C'),G:v('G'),h:deHm(Fc.h)});Fc=null;save();SB={},tab='comidas';render(1)},
 comlee:()=>{Fc.l=leerLista(Fc.tx);if(!Fc.l.o.length&&!Fc.l.mal.length){Fc.l=null;$('#om').textContent='Pega tu lista primero.';return}render()},
 comquita:b=>{Fc.l.o.splice(b.i,1);if(!Fc.l.o.length)Fc.l=null;render()},
-comlista:()=>{for(const x of Fc.l.o)anotar(Fc.d,x.m??Fc.m,x);Fc=null;save();tab='comidas';render(1)},
+comlista:()=>{for(const x of Fc.l.o)anotar(Fc.d,x.m??Fc.m,x);Fc=null;save();SB={},tab='comidas';render(1)},
 compedido:async()=>{try{await navigator.clipboard.writeText(PEDIDO);$('#cp').textContent='Copiado. Pégalo en Claude con tus capturas.'}catch{$('#cp').textContent=PEDIDO}}};

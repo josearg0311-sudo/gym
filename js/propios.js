@@ -76,7 +76,7 @@ mingr:b=>{const f=S.mf[b.v],v=Fm?.tipo=='plato'?Fm:null;Fm={tipo:'ingr',al:[],vu
 mejer:b=>{const e=S.me[b.v];Fm={tipo:'ejer',dz:[],g:'',...(e?{id:b.v,g:b.v.split('_')[0],n:e.n,tip:e.tip,foto:e.foto,dz:e.dz?[...e.dz]:['nada']}:{})};tab='ejer';render(1)},
 muno:b=>{Fm[b.k]=b.v;Fm.av='';render()},mmulti:b=>{let a=Fm[b.k];a=a.includes(b.v)?a.filter(x=>x!=b.v):b.v=='nada'?['nada']:a.filter(x=>x!='nada').concat(b.v);Fm[b.k]=a;Fm.av='';render()},
 mquitar:b=>{Fm.x.splice(b.i,1);Fm.av='';render()},msinfoto:()=>{Fm.foto='';render()},mok:()=>guardaM[Fm.tipo](),mno:cerrar,
-musar:b=>{S.pick[b.k]=b.v;save();abre=+b.k.split('-')[1];tab='comidas';render(1);$('#m-'+abre)?.scrollIntoView({block:'start'})},
+musar:b=>{S.pick[b.k]=b.v;save();abre=+b.k.split('-')[1];SB={},tab='comidas';render(1);$('#m-'+abre)?.scrollIntoView({block:'start'})},
 mborrar:b=>{if(!arm(b.k+b.v))return;guardarPropio(()=>{if(b.k=='md')S.md=S.md.filter(z=>z.id!=b.v);else if(b.k=='mf'){delete S.mf[b.v];for(const p of[S.p,S.d])p.no=p.no.filter(z=>z!=b.v)}else{
 // Si ya lo usaste, queda solo el nombre para que tu historial se entienda.
 if(S.log.some(l=>l.x.some(q=>q[0]==b.v)))S.me[b.v]={...S.me[b.v],foto:'',del:1};else{delete S.me[b.v];delete S.last[b.v]}}});render()}};
