@@ -4,8 +4,10 @@ const exOk=id=>typeof id=='string'&&!!E[id]&&!E[id][5]?.del,EXT='ex:';
 function xLibre(id){const p=S.p,o=OBJ[goalE()],DS=DESG[goalE()],sec=SEG.includes(id),g=id.slice(0,2),gr=['pe','pi','re','ja','cu','ca','ho','za'].includes(g),t=gr?'m':'a',cuida=cuidaP(),r=repC(),q=gr?1:2;let[a,b]=o.r[t],rest=o.d[q],sets=+serC()||Math.max(2,o.s[t]-(p.lvl==0?1:0));
 if(cuida&&gr){a=8;b=12;rest=Math.min(rest,120)}if(r){[a,b]=r=='mix'?[12,15]:r.split('-').map(Number);rest=DS[b>12?0:1][q];if(cuida)rest=Math.max(rest,60)}if(p.mins==45)rest=Math.min(rest,75);if(sec){a=20;b=45;rest=60}if(semanaSuave())sets=Math.max(1,Math.ceil(sets*.6));
 return{key:EXT+id,id,g,t,pr:gr?2:4,sets,a,b,sec,rest,n:pool(g).length,ext:1,...(r&&!sec?{fijo:1}:{})}}
+/* Lo agregado va antes del abdomen, que cierra la sesión. */
+const ordE=(b,ex)=>{let i=b.length;while(i>0&&b[i-1].id.startsWith('co'))i--;const co=x=>x.id.startsWith('co');return[...b.slice(0,i),...ex.filter(x=>!co(x)),...b.slice(i),...ex.filter(co)]};
 /* La sesión de hoy: tu día de rutina, o libre, más lo que agregaste. */
-function curD(){const c=S.cur;if(!c)return null;const d=c.k=='libre'?{k:'libre',n:limpio(c.n,30)||'Entreno libre',xs:[],pier:false,min:0}:plan().find(q=>q.k==c.k);if(!d)return null;const ya=new Set(d.xs.map(x=>x.id)),ex=[...new Set(Array.isArray(c.ex)?c.ex:[])].filter(id=>exOk(id)&&!ya.has(id)).map(xLibre);if(!ex.length)return d;const xs=[...d.xs,...ex];return{...d,xs,min:minDia(xs),pier:d.pier||c.k=='libre'&&ex.filter(x=>['cu','ca','ex','fe','za','gl','ad'].includes(x.g)).length*2>=ex.length}}
+function curD(){const c=S.cur;if(!c)return null;const d=c.k=='libre'?{k:'libre',n:limpio(c.n,30)||'Entreno libre',xs:[],pier:false,min:0}:plan().find(q=>q.k==c.k);if(!d)return null;const ya=new Set(d.xs.map(x=>x.id)),ex=[...new Set(Array.isArray(c.ex)?c.ex:[])].filter(id=>exOk(id)&&!ya.has(id)).map(xLibre);if(!ex.length)return d;const xs=ordE(d.xs,ex);return{...d,xs,min:minDia(xs),pier:d.pier||c.k=='libre'&&ex.filter(x=>['cu','ca','ex','fe','za','gl','ad'].includes(x.g)).length*2>=ex.length}}
 const nomL=l=>l.k=='libre'||l.k=='mano'?esc(limpio(l.n,30)||'Entreno libre'):T[l.k]?.[0]||'Sesión';
 /* ---------- Elegir ejercicios ---------- */
 let Fl={x:[],n:'',g:'',i:-1},agG='';

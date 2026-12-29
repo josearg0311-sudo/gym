@@ -5,7 +5,9 @@ const deHm=s=>/^\d\d:\d\d$/.test(s)?+s.slice(0,2)*60+ +s.slice(3):null;
 const largo=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600);return h?`${h}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`:`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
 /* ---------- Sonido ---------- */
 let AX=null;const conSon=()=>S.kb.son!==0;
-function pita(largoP){if(!conSon())return;try{AX=AX||new(window.AudioContext||window.webkitAudioContext)();if(AX.state=='suspended')AX.resume();const o=AX.createOscillator(),g=AX.createGain(),t=AX.currentTime,d=largoP?.45:.12;o.frequency.value=largoP?1175:784;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AX.destination);o.start(t);o.stop(t+d)}catch{}}
+/* En iPhone el sonido solo se habilita con un toque: se prepara al empezar y en cada serie. */
+function ceba(){if(!conSon())return;try{AX=AX||new(window.AudioContext||window.webkitAudioContext)();if(AX.state!='running')AX.resume()?.catch?.(()=>{})}catch{}}
+function pita(largoP){if(!conSon())return;try{AX=AX||new(window.AudioContext||window.webkitAudioContext)();if(AX.state!='running')AX.resume();const o=AX.createOscillator(),g=AX.createGain(),t=AX.currentTime,d=largoP?.45:.12;o.frequency.value=largoP?1175:784;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AX.destination);o.start(t);o.stop(t+d)}catch{}}
 const vibra=x=>{try{navigator.vibrate?.(x)}catch{}};
 const vSon=()=>`<button class="full" data-a="son" aria-pressed="${conSon()}">Sonido: ${conSon()?'encendido':'apagado'}</button>`;
 /* ---------- Cronómetro: normal, cuenta atrás e intervalos ---------- */
