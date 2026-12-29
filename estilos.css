@@ -220,3 +220,7 @@ body.sgui #rest{display:none}
 .gmu{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}.gmu button{min-height:72px;padding:10px 14px;text-align:left;background:var(--card);box-shadow:var(--som);border-radius:16px;line-height:1.25}.gmu b{display:block;font-size:18px}.gmu small{color:var(--mut);font-weight:400}.gmu [aria-pressed=true]{background:var(--sel);color:var(--selt)}.gmu [aria-pressed=true] small{color:inherit}
 .geb{margin:14px 0}.geb .solo{grid-column:1/-1}#elis .fe{padding:10px 0}
 .card.lst,#elis{padding-top:6px;padding-bottom:6px}.gmu button{min-height:64px}.coach{align-items:center}.coach .masc{width:92px}#bar,body[data-tab=nuevo] #bar{margin-top:0}
+/* Mismo borde arriba y abajo en cada tarjeta */
+.card>:last-child{margin-bottom:0}.card>fieldset.ch:first-child,.card>p:first-child{margin-top:0}summary small{font-weight:400}
+.fev{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:none;padding:4px 0;text-align:left;font-weight:400;border-radius:10px}.fev .tx{flex:1}.fe .x{flex:none}
+#des button{white-space:nowrap;flex:none}.bib .mf.sin{display:grid;place-items:center}.bib .mf.sin .ico{width:40px;height:40px;opacity:.45}

@@ -180,11 +180,72 @@ an3:['Curl de muñeca con mancuernas','Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench
 red:['Remo invertido','Inverted_Row','Cuerpo recto bajo la barra. Lleva el pecho hacia ella.',''],
 ree:['Remo en barra T','T-Bar_Row_with_Handle','Espalda recta y cadera atrás. Jala hacia el abdomen.','e'],
 pi6:['Press inclinado con barra','Barbell_Incline_Bench_Press_-_Medium_Grip','Baja al pecho alto. Pide ayuda o usa los seguros.','h'],
-cud:['Sentadilla frontal','Front_Barbell_Squat','Codos altos y torso recto. Pide que te revisen la técnica.','reh']};
+cud:['Sentadilla frontal','Front_Barbell_Squat','Codos altos y torso recto. Pide que te revisen la técnica.','reh'],
+col:['Crunch en polea con giro','Kneeling_Cable_Crunch_With_Alternating_Oblique_Twists','De rodillas, lleva cada codo hacia la rodilla contraria.','e'],
+con:['Elevación de rodillas en silla romana','Knee_Hip_Raise_On_Parallel_Bars','Espalda pegada al apoyo. Sube las rodillas sin balancearte.',''],
+coo:['Crunch en banca declinada','Decline_Crunch','Sube solo los hombros y baja lento. No jales el cuello.','e'],
+bik:['Curl en polea alta, echado en banca','Lying_Close-Grip_Bar_Curl_On_High_Pulley','Codos quietos apuntando arriba. Lleva la barra a la frente.',''],
+hoc:['Press de hombros alterno en polea','Alternating_Cable_Shoulder_Press','Abdomen firme. Sube un brazo y luego el otro.','h'],
+po7:['Remo alto con cuerda en polea baja','Low_Pulley_Row_To_Neck','Codos altos y abiertos. Lleva la cuerda hacia el cuello.','h'],
+tz5:['Encogimiento en máquina','Leverage_Shrug','Sube los hombros hacia las orejas y pausa. No los gires.',''],
+tz6:['Encogimiento por detrás en Smith','Smith_Machine_Behind_the_Back_Shrug','Barra detrás del cuerpo. Sube los hombros sin doblar los codos.',''],
+tz7:['Remo al mentón en Smith','Smith_Machine_Upright_Row','Agarre amplio. Sube los codos solo hasta los hombros.','h'],
+trj:['Tríceps a un brazo sobre la cabeza en polea','Standing_Low-Pulley_One-Arm_Triceps_Extension','Codo quieto junto a la cabeza. Repite igual en cada lado.','h'],
+trk:['Fondos en paralelas para tríceps','Dips_-_Triceps_Version','Cuerpo recto y codos hacia atrás. Baja poco si recién empiezas.','h']};
+/* Variantes en la misma máquina: usan la foto del ejercicio base. id: [base, nombre, tip] */
+const VARI={
+pec:['pe1','Press de pecho a un brazo en máquina','Empuja con un brazo sin girar el torso. Repite igual en cada lado.'],
+ped:['pe1','Press de pecho en máquina, agarre neutro','Usa los agarres verticales, con los codos cerca del cuerpo.'],
+pee:['pe4','Press convergente a un brazo','Un brazo a la vez. Abdomen firme para no girar.'],
+pi7:['pi1','Press inclinado a un brazo en máquina','Un brazo a la vez, con la espalda pegada al respaldo.'],
+pi8:['pi1','Press inclinado en máquina, agarre neutro','Palmas enfrentadas y codos a unos 45 grados.'],
+fl9:['fl1','Pec deck a un brazo','Con la otra mano sujétate. Cierra hasta el centro del pecho.'],
+ref:['re1','Remo con apoyo de pecho, agarre abierto','Codos abiertos: trabaja más la parte alta de la espalda.'],
+reg:['re2','Remo en polea, agarre ancho','Jala hacia la parte alta del abdomen, con los codos abiertos.'],
+jag:['ja1','Jalón al pecho, agarre a los hombros','Manos al ancho de los hombros. Pecho arriba y codos abajo.'],
+jah:['ja6','Remo alto en máquina a un brazo','Jala un lado a la vez y pausa atrás 1 segundo.'],
+jai:['ja9','Dominadas en máquina asistida, agarre neutro','Palmas enfrentadas. Más peso en la máquina es más ayuda.'],
+ho9:['ho1','Press de hombros a un brazo en máquina','Un brazo a la vez, sin inclinarte al otro lado.'],
+hoa:['ho1','Press de hombros en máquina, agarre neutro','Agarres enfrentados y codos un poco adelante.'],
+hob:['ho3','Press convergente de hombros a un brazo','Un brazo a la vez. No arquees la espalda.'],
+po8:['po1','Pec deck inverso a un brazo','Abre un brazo a la vez, con el pecho pegado al apoyo.'],
+trl:['tr3','Tríceps a un brazo en máquina','Un brazo a la vez, con el codo fijo en el apoyo.'],
+trm:['tr5','Fondos en máquina, agarre cerrado','Codos pegados al cuerpo. Vuelve lento.'],
+bih:['bi2','Curl a un brazo en máquina','Un brazo a la vez. Baja casi hasta estirar.'],
+bii:['bi4','Curl predicador a un brazo en máquina','Brazo pegado al apoyo. Repite igual en cada lado.'],
+bij:['bi4','Curl predicador en máquina, agarre martillo','Palmas enfrentadas: trabaja también el antebrazo.'],
+cue:['cu1','Prensa a una pierna','Usa menos de la mitad del peso. Repite igual en cada pierna.'],
+cuf:['cu1','Prensa con pies altos','Pies arriba en la placa: trabaja más glúteos y femorales.'],
+cug:['cu1','Prensa con pies abiertos','Pies abiertos y puntas hacia afuera: trabaja más la parte interna.'],
+cuh:['cu2','Hack squat con pies altos','Pies arriba en la placa y espalda pegada al respaldo.'],
+cui:['cu4','Sentadilla en Smith con pies juntos','Pies al ancho de la cadera y un poco adelante.'],
+feb:['fe1','Curl femoral sentado a una pierna','Usa menos peso. Repite igual en cada pierna.'],
+fec:['fe2','Curl femoral echado a una pierna','Cadera pegada a la banca. Repite igual en cada pierna.'],
+cab:['ca2','Hip thrust en Smith','Espalda alta en la banca. Sube la cadera y aprieta arriba.'],
+gl6:['gl1','Abductores en máquina, torso inclinado','Inclina el torso adelante y abre las rodillas: más glúteo.'],
+pa8:['pa1','Pantorrillas de pie a una pierna en máquina','Una pierna a la vez. Baja bien el talón.'],
+pa9:['pa2','Pantorrillas sentado a una pierna','Una pierna a la vez. Pausa arriba 1 segundo.'],
+paa:['pa3','Pantorrillas en prensa a una pierna','Rodilla casi recta y sin bloquear. Usa los topes.'],
+coq:['co5','Abdominales en máquina con giro','Al bajar, gira un poco hacia un lado y luego al otro.']};
+for(const[k,[b,n,t]]of Object.entries(VARI))E[k]=[n,'',t,E[b][3],E[b][4]];
+/* Máquinas comunes sin foto libre todavía: salen con ícono y enlace a videos. */
+const SINF={
+la4:['Elevaciones laterales en máquina','','Codos en los apoyos. Sube solo hasta la altura de los hombros.','h'],
+jaj:['Pullover en máquina','','Empuja con los codos, no con las manos. Vuelve lento.','h'],
+cuj:['Sentadilla péndulo','','Espalda pegada al respaldo. Baja hasta donde controles.','r'],
+cuk:['Sentadilla con cinturón en máquina','','El peso cuelga de la cadera, así descansa tu espalda.','r'],
+caa:['Extensión de espalda en máquina','','Empuja el respaldo hacia atrás, lento y sin tirones.','e'],
+gl8:['Hip thrust en máquina','','Cinturón en la cadera. Sube, aprieta 1 segundo y baja lento.',''],
+gl9:['Patada de glúteo en máquina','','Empuja con el talón. No arquees la espalda.',''],
+gla:['Abducción de cadera en polea','','Abre la pierna de costado sin inclinar el cuerpo.',''],
+pab:['Pantorrillas inclinado en máquina','','Cadera doblada y peso sobre la cadera. Baja bien el talón.',''],
+cop:['Giro de torso en máquina','','Peso ligero. Gira lento, sin impulso.','e']};
+Object.assign(E,SINF);
+const fot=id=>VARI[id]?.[0]||id,conF=id=>FOTO.includes(fot(id));
 // Se miden en segundos, no en kilos
 const SEG=['co1','co6'];
 // Ejercicios con foto: ejer/id.webp (inicio y final) y ejer/id-m.webp (miniatura). Lo nuevo también va en sw.js.
-const FOTO=['pe1','pe2','pe3','pi1','pi2','pi3','fl1','fl2','re1','re2','re3','ja1','ja2','ja3','ho1','ho2','la1','la2','po1','po2','tr1','tr2','tr3','bi1','bi2','bi3','cu1','cu2','cu3','ex1','ca1','ca2','fe1','fe2','pa1','pa2','pa3','za1','co1','co2','co3','co4','pe4','pe5','fl3','re4','re5','ja4','ja5','ja6','ho3','ho4','la3','po3','tr4','tr5','bi4','bi5','cu4','cu5','cu6','ex2','ca3','ca4','ca5','fe3','pa4','za2','gl1','gl2','ad1','co5','co6','pe6','pe7','fl4','re6','re7','ja7','ja8','ho5','po4','tr6','tr7','bi6','cu7','cu8','kpm','kpa','kzu','kf8','krt','kpu','ksu','kth','kdc','kwi','ca6','ca7','gl3','pa5','za3','po5','po6','ho6','fr1','ho7','mr1','mr2','fr2','cu9','cub','ca8','ca9','ja9','jaa','jab','rea','jac','jad','jae','reb','jaf','rec','co7','co8','co9','coa','cob','cod','coe','cof','pe8','pe9','fl5','pi4','fl6','fl7','fl8','pea','ad2','tr8','tr9','tra','trb','trc','trd','tre','trf','trg','bi7','bi8','bi9','bia','bib','bic','tz1','tz2','tz3','an1','an2','pa6','pa7','fe4','gl4','tz4','bid','bie','bif','big','fr3','ho8','trh','tri','fea','cuc','za4','za5','coh','coi','coj','cok','pi5','peb','gl5','an3','red','ree','pi6','cud','cinta','elip','bici','remo','escal','trot','kbr','kbp','kbh','kbs','recu'];
+const FOTO=['pe1','pe2','pe3','pi1','pi2','pi3','fl1','fl2','re1','re2','re3','ja1','ja2','ja3','ho1','ho2','la1','la2','po1','po2','tr1','tr2','tr3','bi1','bi2','bi3','cu1','cu2','cu3','ex1','ca1','ca2','fe1','fe2','pa1','pa2','pa3','za1','co1','co2','co3','co4','pe4','pe5','fl3','re4','re5','ja4','ja5','ja6','ho3','ho4','la3','po3','tr4','tr5','bi4','bi5','cu4','cu5','cu6','ex2','ca3','ca4','ca5','fe3','pa4','za2','gl1','gl2','ad1','co5','co6','pe6','pe7','fl4','re6','re7','ja7','ja8','ho5','po4','tr6','tr7','bi6','cu7','cu8','kpm','kpa','kzu','kf8','krt','kpu','ksu','kth','kdc','kwi','ca6','ca7','gl3','pa5','za3','po5','po6','ho6','fr1','ho7','mr1','mr2','fr2','cu9','cub','ca8','ca9','ja9','jaa','jab','rea','jac','jad','jae','reb','jaf','rec','co7','co8','co9','coa','cob','cod','coe','cof','pe8','pe9','fl5','pi4','fl6','fl7','fl8','pea','ad2','tr8','tr9','tra','trb','trc','trd','tre','trf','trg','bi7','bi8','bi9','bia','bib','bic','tz1','tz2','tz3','an1','an2','pa6','pa7','fe4','gl4','tz4','bid','bie','bif','big','fr3','ho8','trh','tri','fea','cuc','za4','za5','coh','coi','coj','cok','pi5','peb','gl5','an3','red','ree','pi6','cud','col','con','coo','bik','hoc','po7','tz5','tz6','tz7','trj','trk','cinta','elip','bici','remo','escal','trot','kbr','kbp','kbh','kbs','recu'];
 
 /* ---------- Cardio al final del gym: lo pones tú ---------- */
 // máquina: [nombre, gasto en MET suave, normal y fuerte]

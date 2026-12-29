@@ -4,7 +4,7 @@ const guiada=()=>!!S.cur&&tab=='hoy'&&S.cfg.ses!='l';
 const gLis=c=>c.xs.filter(x=>S.cur.s[x.key]?.length),gHec=x=>S.cur.s[x.key].every(s=>s[2]);
 const gAct=L=>Gk=='fin'?null:L.find(x=>x.key==Gk)||L.find(x=>!gHec(x))||null;
 /* Movimiento: alterna inicio y final de la foto. */
-const gFoto=x=>{const e=E[x.id];return e[5]?.foto?`<div class="gf una" role="img" aria-label="${e[0]}" style="background-image:url(${e[5].foto})"></div>`:FOTO.includes(x.id)?`<button class="gf" data-a="verE" data-v="${x.id}" aria-label="Ver cómo se hace ${e[0]}" style="background-image:url(ejer/${x.id}.webp)"><span class="play">${ico('play')}</span></button>`:''};
+const gFoto=x=>{const e=E[x.id];return e[5]?.foto?`<div class="gf una" role="img" aria-label="${e[0]}" style="background-image:url(${e[5].foto})"></div>`:conF(x.id)?`<button class="gf" data-a="verE" data-v="${x.id}" aria-label="Ver cómo se hace ${e[0]}" style="background-image:url(ejer/${fot(x.id)}.webp)"><span class="play">${ico('play')}</span></button>`:''};
 const gNum=(x,j,f,v,ph,l)=>`<div class="gn${String(v).length>4?' g5':String(v).length>3?' g4':''}"><span>${l}</span><div><button data-a="gst" data-f="${f}" data-v="-1" aria-label="Menos ${l.toLowerCase()}">−</button><input ${num} id="${f?'r':'k'}-${x.key}-${j}" data-s="${x.key}" data-j="${j}" data-f="${f}" value="${esc(v)}" placeholder="${ph}" aria-label="${l}, serie ${j+1}"><button data-a="gst" data-f="${f}" data-v="1" aria-label="Más ${l.toLowerCase()}">+</button></div></div>`;
 const gMeta=(x,j)=>S.cur.mo=='c'?x.a:metaR(x)?.[j]??x.a;
 let resT=0;const gQ=()=>Math.max(0,Math.ceil((end-Date.now())/1e3)),gR=2*Math.PI*52;
