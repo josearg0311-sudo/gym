@@ -60,7 +60,7 @@ const e1=s=>Math.max(...s.map(q=>q[0]*(1+Math.min(q[1],15)/30)));
 const salto=(x,kg)=>['cu','ca','ex','fe','pa','za','gl','ad'].includes(x.g)?kg>=40?5:2.5:kg>=12.5?2.5:1;
 const masBajo=(x,kg)=>{const p=salto(x,kg);return n1(Math.max(1,Math.min(kg-p,Math.round(kg*.9/p)*p)))};
 /* Máquina asistida: ahí los kilos son ayuda, así que avanzar es bajarlos. */
-const AY=id=>id=='ja9'||id=='jai',sinP=id=>!id.includes('_')&&(tipE(id)==4||id=='red');
+const AY=id=>id=='ja9'||id=='jai',sinP=id=>!id.includes('_')&&(tipE(id)==4||['red','rem','poc','cor','coz','co13','glf','fea','jak','jal','coy'].includes(id));
 const e1k=(s,id)=>AY(id)?e1(s.map(q=>[Math.max(1,weightNow()-q[0]),q[1]])):e1(s);
 function consejoA(x,l){const mx=Math.max(...l.s.map(s=>s[0])),to=n=>l.s.length>=Math.min(x.sets,3)&&l.s.every(s=>s[1]>=n),k=n1(Math.max(0,mx-5));if(!mx)return{m:to(x.b)?'Ya lo haces sin ayuda. <b>Baja en 3 segundos</b> o pasa a dominadas.':'Ya lo haces sin ayuda. Busca una repetición más.',kg:0};
 if(to(x.b)&&l.f!=2)return{m:k?`<b>Hoy baja la ayuda a ${k} kg</b> y vuelve a ${x.a} repeticiones.`:'<b>Hoy prueba sin ayuda.</b>',kg:k,sube:1,igual:1};

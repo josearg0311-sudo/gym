@@ -56,7 +56,7 @@ function guardarPropio(cambio){const antes=JSON.stringify({mf:S.mf,md:S.md,me:S.
 /* Un aviso no bloquea: se muestra y el segundo toque guarda. Cualquier cambio lo reinicia. */
 const avisa=t=>{if(!t||Fm.av==t)return false;Fm.av=t;render();return true};
 const falla=t=>{$('#me').textContent=t};
-function cerrar(){Fm=Fm?.vuelta||null;render(1)}
+function cerrar(){const de=Fm?.de;Fm=Fm?.vuelta||null;if(de){tab=de;Bi.n=20}render(1)}
 const guardaM={
 plato(){const n=limpio(Fm.n,50),x=Fm.x.map(([f,g])=>[f,Math.round(pt(g))]);if(!n)return falla('Pon el nombre del plato.');if(!Fm.t)return falla('Elige cuándo lo comes.');if(!x.length)return falla('Agrega al menos un ingrediente.');if(x.some(z=>z[1]<1||z[1]>1500))return falla('Revisa los gramos: entre 1 y 1500.');
 const kc=x.reduce((a,[f,g])=>a+F[f][1][0]*g/100,0);if(kc<30)return falla('Ese plato casi no tiene calorías. Revisa los gramos.');const fal=sugiere(n).filter(a=>!alDe(x).includes(a));if(avisa(fal.length?`El nombre sugiere ${enLista(fal)}, pero ningún ingrediente lo lleva. ¿Falta agregarlo?`:''))return;
@@ -73,7 +73,7 @@ const cambioM=()=>{if(Fm.av){Fm.av='';$('#me').textContent='';$('[data-a=mok]').
 const AP={
 mplato:b=>{const d=S.md.find(z=>z.id==b.v);Fm={tipo:'plato',x:[],t:'',...(d?{id:d.id,n:d.n,t:d.t,x:d.x.map(z=>[z[0],String(z[1])])}:{})};tab='platos';render(1)},
 mingr:b=>{const f=S.mf[b.v],v=Fm?.tipo=='plato'?Fm:null;Fm={tipo:'ingr',al:[],vuelta:v,...(f?{id:b.v,n:f.n,k:f.m[0],p:f.m[1],c:f.m[2],g:f.m[3],al:f.al.length?[...f.al]:['nada']}:{})};render(1)},
-mejer:b=>{const e=S.me[b.v];Fm={tipo:'ejer',dz:[],g:'',...(e?{id:b.v,g:b.v.split('_')[0],n:e.n,tip:e.tip,foto:e.foto,dz:e.dz?[...e.dz]:['nada']}:{})};tab='ejer';render(1)},
+mejer:b=>{const e=S.me[b.v];Fm={tipo:'ejer',dz:[],g:'',de:b.de||'',...(b.n?{n:limpio(b.n,50).replace(/^./,c=>c.toUpperCase())}:{}),...(e?{id:b.v,g:b.v.split('_')[0],n:e.n,tip:e.tip,foto:e.foto,dz:e.dz?[...e.dz]:['nada']}:{})};tab='ejer';render(1)},
 muno:b=>{Fm[b.k]=b.v;Fm.av='';render()},mmulti:b=>{let a=Fm[b.k];a=a.includes(b.v)?a.filter(x=>x!=b.v):b.v=='nada'?['nada']:a.filter(x=>x!='nada').concat(b.v);Fm[b.k]=a;Fm.av='';render()},
 mquitar:b=>{Fm.x.splice(b.i,1);Fm.av='';render()},msinfoto:()=>{Fm.foto='';render()},mok:()=>guardaM[Fm.tipo](),mno:cerrar,
 musar:b=>{S.pick[b.k]=b.v;save();abre=+b.k.split('-')[1];SB={},tab='comidas';render(1);$('#m-'+abre)?.scrollIntoView({block:'start'})},
