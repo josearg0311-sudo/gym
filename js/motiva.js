@@ -18,7 +18,7 @@ const l=[{c:'com',t:'Comidas',i:'comidas',ok:!!z.j,w:r>1.12?`${mil(c.k-t.k)} kca
 {c:'pro',t:'Proteína',i:'gym',ok:!!z.p,w:z.p?'Lograda':`Faltan ${mil(t.P-c.P)} g`,f:Math.min(1,c.P/t.P)},
 {c:'ver',t:'Verdura',i:'hoja',ok:z.v>=vm,w:`${Math.min(z.v,vm)} de ${vm}`,f:Math.min(1,z.v/vm)},
 {c:'agu',t:'Agua',i:'agua',ok:a>=am,w:`${a} de ${vasosD(d)}`,f:Math.min(1,a/vasosD(d))},
-{c:'mov',t:'Entreno',i:'act',ok:mov,w:mov?'Hecho':diaH(d).includes('nada')?'Descanso':libre?'Opcional':'Hoy toca',f:mov?1:0,libre}];return l}
+{c:'mov',t:'Entreno',i:'act',ok:mov,w:mov?'Hecho':diaH(d).includes('nada')?'Descanso':libre?d==day0()&&vaGym()&&semP().esta.some(x=>x.d==d&&x.k&&!x.ya)?'Te toca gym':'Opcional':'Hoy toca',f:mov?1:0,libre}];return l}
 /* Racha con un comodín por mes: perdona un día suelto si el siguiente vuelve a cumplir. */
 function rach(){const h=day0(),f=[...Object.keys(S.hist),...Object.keys(S.eat)].filter(d=>d<=h).sort()[0],us={};let n=0,mx=0;
 if(f)for(let d=f;d<=h;d=addD(d,1)){if(cumple(d)){n++;mx=Math.max(mx,n);continue}if(d==h)break;if(esLibre(d))continue;const s=addD(d,1),m=d.slice(0,7);if(n&&!us[m]&&(s==h||cumple(s)))us[m]=d;else n=0}return{n,mx,us}}
@@ -44,7 +44,7 @@ const F1=!hubo&&!n&&!S.log.length?['Ya tienes plan. Ahora falta lo difícil: mov
 :!fa.length?['Todo cumplido, causa. Así sí. Mañana se repite.',`${L.length} de ${L.length}. Así se hace. Mañana se repite.`,`Lograste tus ${L.length} claves de hoy. Buen trabajo.`]
 :hubo&&v>=2&&!n?[`Te borraste ${v} días. Ya fue, vuelve: anota tu próxima comida y deja el floro.`,`Llevas ${v} días sin anotar. Se acabó la pausa: volvemos con tu próxima comida.`,'Qué bueno verte de vuelta. Empieza con tu próxima comida, sin ponerte al día.']
 :a&&!nSes(h)?['Hoy hay partido. Come bien, toma agua y anda a romperla.','Hoy juegas. Llega comido y con agua encima.','Hoy juegas. Come algo ligero antes y toma agua.']
-:!n&&hr>=14?[`Ya son las ${hr} y no anotaste nada. Deja el celular... no, mejor anota.`,`Ya son las ${hr} y no hay nada anotado. Hazlo ahora: toma un minuto.`,'Aún no anotas nada hoy. Empieza por lo último que comiste.']
+:!n&&hr>=14?[`Ya son las ${hr%12||12} de la ${hr<19?'tarde':'noche'} y no anotaste nada. Deja el celular... no, mejor anota.`,`Ya son las ${hr%12||12} de la ${hr<19?'tarde':'noche'} y no hay nada anotado. Hazlo ahora: toma un minuto.`,'Aún no anotas nada hoy. Empieza por lo último que comiste.']
 :hr<15&&ry&&ry<.75?['Ayer comiste poquísimo. Eso no es disciplina, es quedarte sin gasolina. Hoy come completo.','Ayer comiste muy poco. Hoy come todo lo que te toca.','Ayer comiste menos de lo que necesitas. Hoy come completo.']
 :hr<15&&ry>1.15?['Ayer te pasaste. Ya fue. Hoy comes normal, sin dramas ni castigos.','Ayer te pasaste. Ya fue: hoy normal, sin saltarte nada.','Ayer comiste un poco más. No pasa nada: hoy sigues normal.']
 :hr>=19?[`Te ${fa.length==1?'falta 1 clave':`faltan ${fa.length} claves`}. No la dejes a medias: ${fa[0].t.toLowerCase()} primero.`,`Te ${fa.length==1?'falta 1 clave':`faltan ${fa.length} claves`} para cerrar el día. Primero: ${fa[0].t.toLowerCase()}.`,`Vas bien. Para cerrar el día falta ${fa[0].t.toLowerCase()}.`]
