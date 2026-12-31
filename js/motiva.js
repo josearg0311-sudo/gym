@@ -51,9 +51,8 @@ const F1=!hubo&&!n&&!S.log.length?['Ya tienes plan. Ahora falta lo difícil: mov
 :ra>2?[`Racha de ${ra} días. Hoy no la botas ni a balas.`,`Racha de ${ra} días. No la botes hoy.`,`Llevas ${ra} días seguidos. Sigue a tu ritmo.`]
 :L.some(x=>x.c=='mov'&&!x.ok)&&hr>=6?['El gym no se va a hacer solo. Anda, cumple y te vas a sentir bravazo.','Hoy toca entrenar. Ponle hora y cúmplela.','Hoy te toca entrenar. Aunque sea una sesión corta, cuenta.']
 :['Hoy se cumple. Sin excusas y sin floro.',`Hoy se cumple. Lo siguiente: ${fa[0].t.toLowerCase()}.`,`Vas en camino. Lo siguiente: ${fa[0].t.toLowerCase()}.`];return F1[i]}
-function cabeza(){if(!S.p)return masc('fuerza','grande');
-return S.cur||tab!='hoy'?'':posterH()}
-const coach=()=>`<div class="coach enm"><div class="cog"><p class="glo">${frase()}</p></div>${masc(claves().every(x=>x.ok||x.libre)?'festeja':'fuerza')}</div>`;
+function cabeza(){if(!S.p)return masc('fuerza','grande');const todo=claves().every(x=>x.ok||x.libre);
+return`<div class="coach"><div class="cog"><p class="glo">${frase()}</p></div>${masc(todo?'festeja':'fuerza')}</div>`}
 const vClaves=()=>{const L=claves(),n=L.filter(x=>x.ok).length,t=L.filter(x=>x.ok||!x.libre).length;return`<div class="cab"><h2>Tus claves de hoy</h2><b class="de">${n} de ${t}</b></div><div class="clv">${L.map(x=>`<button data-a="clave" data-v="${x.c}" class="${x.ok?'ok':''}"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="25" class="a0"/>${x.f>0?`<circle cx="30" cy="30" r="25" class="a1" stroke-dasharray="${157*x.f} 157" transform="rotate(-90 30 30)"/>`:''}</svg>${ico(x.ok?'ok':x.i)}<b>${x.t}</b><small>${x.w}</small></button>`).join('')}</div>`};
 /* ---------- Qué toca ahora ---------- */
 let aunNo=false; // todavía falta para la hora de esa comida
