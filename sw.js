@@ -2,7 +2,7 @@
    IMPORTANTE: al cambiar cualquier archivo de la app, sube este número y VER en js/guardado.js.
    Así los teléfonos se enteran de que hay versión nueva.
    Aquí solo se guardan archivos de la app: los datos de cada uno viven en localStorage. */
-const VERSION = 39;
+const VERSION = 40;
 const CACHE = 'plan-gym-app-' + VERSION;
 // Lo necesario para abrir. Las fotos bajan después, de a pocas.
 const ARCHIVOS = [
