@@ -27,7 +27,11 @@ async function pruebaAv(auto){const dice=m=>{Av.m=m;if(tab=='recs')render()};try
 async function apagaAv(){const m=M;let s=null;try{s=await Promise.race([subAv(),new Promise(r=>setTimeout(()=>r(null),3e3))])}catch{}if(s){if(m&&!m.fin)await con(`/rest/v1/gym_avisos?user_id=eq.${m.uid}&endpoint=eq.${encodeURIComponent(s.endpoint)}`,{m:'DELETE'}).catch(()=>{});await s.unsubscribe().catch(()=>{})}ponAv(0)}
 async function alDiaAv(){if(!Av.on||!M||M.fin||Av.ocu||!puedeAv())return;if(Notification.permission!='granted')return ponAv(0);try{let s=await subAv();if(!s)s=await nuevaSub();if(Av.on)await subeAv(s)}catch{}}
 const luegoAv=(ms=5e3)=>{if(!Av.on)return;clearTimeout(Av.t);Av.t=setTimeout(alDiaAv,ms)};
-{const f=alGuardar;alGuardar=()=>{f?.();luegoAv()}}
+/* Tus próximos entrenos se ven también en FOCO (misma cuenta). */
+let puH='',puT=0;const proxG=()=>{if(!S.p)return[];const sp=semP(),h=day0();return[...sp.esta,...sp.sig].filter(x=>x.d>=h&&!x.ya&&(x.k||x.p)).slice(0,12).map(x=>({id:x.d,f:x.d,t:x.k?`Entreno: ${cortoS(x.n)}`:'Partido'}))};
+async function alPuente(){if(!M||M.fin)return;try{const l=proxG(),h=M.uid+JSON.stringify(l);if(h==puH)return;await con('/rest/v1/puente_proximos?on_conflict=user_id,app',{m:'POST',b:{user_id:M.uid,app:'gym',lista:l,cambiado:new Date().toISOString()},pr:'resolution=merge-duplicates,return=minimal'});puH=h}catch{}}
+const luegoPu=(ms=6e3)=>{clearTimeout(puT);puT=setTimeout(alPuente,ms)};luegoPu(5e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)luegoPu(3e3)});
+{const f=alGuardar;alGuardar=()=>{f?.();luegoAv();luegoPu()}}
 document.addEventListener('visibilitychange',()=>{if(Av.on){if(document.hidden){clearTimeout(Av.t);alDiaAv()}else luegoAv(2e3)}});luegoAv(4e3);
 function vAvC(){const T='<h3>Avisos en este celular</h3>',b=(t,x)=>`<section class="card">${T}${t}${x||''}<p class="m" role="status">${Av.m}</p></section>`;
 if(esIOS()&&!instalada())return b('<p>En iPhone funcionan solo con la app instalada. Ábrela en Safari, toca Compartir y luego Agregar a inicio.</p>');
